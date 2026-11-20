@@ -5,7 +5,37 @@ import { useInView } from "framer-motion";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { VISOR } from "@/components/Brand";
-import { IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD, PAYPAL_URL } from "@/lib/site";
+import { BF_END, BF_LIVE, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD, PAYPAL_URL, REGULAR_PRICE_USD } from "@/lib/site";
+
+/** Time left on the Black Friday deal, ticking every second. */
+function Countdown() {
+  const [left, setLeft] = useState(BF_END - Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setLeft(BF_END - Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.floor(left / 1000));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const units = [
+    [Math.floor(s / 86400), "days"],
+    [Math.floor(s / 3600) % 24, "hrs"],
+    [Math.floor(s / 60) % 60, "min"],
+    [s % 60, "sec"],
+  ] as const;
+  return (
+    <div className="mt-4">
+      <p className="text-[13px] text-ink-3">Deal ends 1 December</p>
+      <div className="mt-2 grid grid-cols-4 gap-2" aria-hidden="true">
+        {units.map(([v, l]) => (
+          <div key={l} className="rounded-xl border border-edge bg-card/80 py-2 tabular-nums">
+            <div className="text-xl font-bold text-ink">{pad(v)}</div>
+            <div className="text-[10px] uppercase tracking-wider text-ink-4">{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const reveal = {
   visible: (i: number) => ({
@@ -137,13 +167,24 @@ export default function PricingSection() {
           customVariants={reveal}
           className="rounded-2xl border border-edge bg-ground/60 p-8 text-center"
         >
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-4">
-            Robot access
-          </p>
+          {BF_LIVE ? (
+            <span
+              className="inline-block rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ground"
+              style={{ backgroundImage: VISOR }}
+            >
+              Black Friday &middot; Save 51%
+            </span>
+          ) : (
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-4">
+              Robot access
+            </p>
+          )}
           <div className="mt-4 flex items-baseline justify-center gap-1">
             <span className="text-2xl font-medium text-ink-3">$</span>
             <NumberFlow value={price} className="font-display text-6xl font-extrabold tracking-[-0.04em] text-ink" />
+            {BF_LIVE && <s className="ml-2 text-2xl text-ink-4">${REGULAR_PRICE_USD}</s>}
           </div>
+          {BF_LIVE && <Countdown />}
           <p className="mt-2 text-ink-4">once off &middot; {PAYPAL_DAYS} days of access</p>
           <a
             href={PAYPAL_URL}

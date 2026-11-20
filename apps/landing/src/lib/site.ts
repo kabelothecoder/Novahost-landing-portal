@@ -49,11 +49,24 @@ export const PRICES = {
  * callback, so access is switched on by hand once the payment is seen. Same
  * `||` rule as above: an unset or blank override falls through to the default.
  */
-export const PAYPAL_URL =
+const REGULAR_PAYPAL_URL =
   import.meta.env.VITE_PAYPAL_PAY_URL || "https://www.paypal.com/ncp/payment/WLPUNY3FLK4Y4";
+export const REGULAR_PRICE_USD = 37;
+
+/**
+ * Black Friday: $18 instead of $37 for 60 days, until 1 Dec 2026 00:00 SAST.
+ * Same deal and PayPal link as the iOS app. Checked at page load, so a tab
+ * left open past the deadline keeps the deal until reloaded.
+ */
+export const BF_END = Date.parse("2026-12-01T00:00:00+02:00");
+export const BF_LIVE = Date.now() < BF_END;
+
+export const PAYPAL_URL = BF_LIVE
+  ? "https://www.paypal.com/ncp/payment/FJNLTP6UL84ZA"
+  : REGULAR_PAYPAL_URL;
 
 /** What that link charges: US dollars, once off, for this many days of access. */
-export const PAYPAL_PRICE_USD = 37;
+export const PAYPAL_PRICE_USD = BF_LIVE ? 18 : REGULAR_PRICE_USD;
 export const PAYPAL_DAYS = 60;
 
 export const SUPPORT_EMAIL = "kabelomzwakhe@gmail.com";
