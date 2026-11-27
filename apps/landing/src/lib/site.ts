@@ -54,11 +54,11 @@ const REGULAR_PAYPAL_URL =
 export const REGULAR_PRICE_USD = 37;
 
 /**
- * Black Friday: $18 instead of $37 for 60 days, until 1 Dec 2026 00:00 SAST.
+ * Black Friday: $18 instead of $37 for 60 days, until 27 Nov 2026 13:30 SAST.
  * Same deal and PayPal link as the iOS app. Checked at page load, so a tab
  * left open past the deadline keeps the deal until reloaded.
  */
-export const BF_END = Date.parse("2026-12-01T00:00:00+02:00");
+export const BF_END = Date.parse("2026-11-27T13:30:00+02:00");
 export const BF_LIVE = Date.now() < BF_END;
 
 export const PAYPAL_URL = BF_LIVE

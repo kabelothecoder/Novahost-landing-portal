@@ -24,7 +24,7 @@ function Countdown() {
   ] as const;
   return (
     <div className="mt-4">
-      <p className="text-[13px] text-ink-3">Deal ends 1 December</p>
+      <p className="text-[13px] text-ink-3">Deal ends today 13:30</p>
       <div className="mt-2 grid grid-cols-4 gap-2" aria-hidden="true">
         {units.map(([v, l]) => (
           <div key={l} className="rounded-xl border border-edge bg-card/80 py-2 tabular-nums">
