@@ -679,11 +679,15 @@ Deno.serve(async (req: Request) => {
         const a = agreementBy.get(id);
         const option = (a?.commission_option as string) ?? "B";
         const approved = a?.status === "approved";
-        const rate = approved && a?.commission_rate != null
-          ? num(a.commission_rate)
-          : option === "A"
-            ? num(settings.option_a_rate)
-            : num(settings.option_b_rate);
+        // Tiered (2026-12-02): this month's paid keys pick the rate, which
+        // applies to every sale in the month. Same table SQL uses.
+        const tiers = ((settings.commission_tiers ?? []) as Array<{ min: number; rate: number }>)
+          .slice()
+          .sort((x, y) => y.min - x.min);
+        const rate = num(
+          tiers.find((t) => Number(s.qualifying_keys_this_month ?? 0) >= t.min)?.rate ??
+            settings.option_b_rate,
+        );
         const target = approved && a?.qualifying_target != null
           ? Number(a.qualifying_target)
           : option === "A"
@@ -717,10 +721,7 @@ Deno.serve(async (req: Request) => {
           target,
           targetMet: progress >= target,
           // Only an approved agreement that has met its target accrues.
-          commissionDue:
-            approved && progress >= target
-              ? Math.round((option === "A" ? num(s.qualifying_revenue) : monthRevenue) * rate * 100) / 100
-              : 0,
+          commissionDue: approved ? Math.round(monthRevenue * rate * 100) / 100 : 0,
           paidOut: paidBy.get(id) ?? 0,
           websiteStatus: (websiteBy.get(id)?.status as string) ?? "none",
           websiteEligible: lifetimeKeys >= Number(settings.website_threshold),

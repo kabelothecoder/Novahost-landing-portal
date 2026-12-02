@@ -285,7 +285,7 @@ export default function Commission() {
         <Card>
           <CardHeader className="flex flex-row items-baseline justify-between space-y-0 border-b border-border px-5 py-3.5">
             <CardTitle>
-              {p?.option === "A" ? "Giveaway target" : "This month"}
+              {p?.tierName ? `${p.tierName} this month` : p?.option === "A" ? "Giveaway target" : "This month"}
             </CardTitle>
             <span className="text-xs text-muted-foreground">
               {p?.option === "A" ? "all time" : data?.month.label}
@@ -298,15 +298,40 @@ export default function Commission() {
               <ScoreRing
                 value={s?.progressCount ?? 0}
                 target={p?.target ?? 10}
-                label="qualifying keys"
+                label={p?.tierName ? "paid keys this month" : "qualifying keys"}
                 caption={
-                  (p?.target ?? 0) === 0
+                  p?.tierName
+                    ? p.nextTierName
+                      ? `${p.tierName} · ${((p.rate ?? 0) * 100).toFixed(0)}%. ${count(Math.max(0, (p.nextTierMin ?? 0) - (s?.progressCount ?? 0)))} more paid keys this month reaches ${p.nextTierName}: ${((p.nextTierRate ?? 0) * 100).toFixed(0)}% on ALL this month’s sales.`
+                      : `${p.tierName} · ${((p.rate ?? 0) * 100).toFixed(0)}%, the top rate, on every sale this month.`
+                    : (p?.target ?? 0) === 0
                     ? `Every paid key earns ${((p?.rate ?? 0) * 100).toFixed(0)}% commission.`
                     : s?.targetMet
                     ? `Target met. ${p?.rateInForce ? "Commission is accruing" : "It starts accruing once your agreement is approved"} at ${((p?.rate ?? 0) * 100).toFixed(0)}%.`
                     : `${count(Math.max(0, (p?.target ?? 0) - (s?.progressCount ?? 0)))} more to unlock ${((p?.rate ?? 0) * 100).toFixed(0)}% commission${p?.option === "B" ? " this month" : ""}.`
                 }
               />
+            )}
+
+            {/* The tier ladder: where they are, and what the next rung pays. */}
+            {!loading && (p?.tiers?.length ?? 0) > 0 && (
+              <div className="mt-5 grid w-full grid-cols-4 gap-1.5">
+                {p!.tiers!.map((t) => (
+                  <div
+                    key={t.name}
+                    className={cn(
+                      "rounded-md border px-2 py-1.5 text-center",
+                      t.name === p!.tierName
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border text-muted-foreground",
+                    )}
+                  >
+                    <p className="text-[11px] font-medium">{t.name}</p>
+                    <p className="tabular text-[13px] font-semibold">{Math.round(t.rate * 100)}%</p>
+                    <p className="text-[10.5px]">{t.min === 0 ? "1+" : `${t.min}+`}</p>
+                  </div>
+                ))}
+              </div>
             )}
 
             {/*

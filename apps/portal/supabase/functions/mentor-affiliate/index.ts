@@ -493,38 +493,30 @@ Deno.serve(async (req: Request) => {
     // The rate that applies to this mentor. An approved agreement carries the
     // rate stamped at approval; anyone else is shown the programme's current
     // rate for the option they picked, clearly labelled as not yet in force.
-    const option = (agreement?.commission_option as string | null) ?? "B";
-    const programmeRate =
-      option === "A" ? Number(settings.option_a_rate) : Number(settings.option_b_rate);
-    const rate = approved && agreement?.commission_rate != null
-      ? Number(agreement.commission_rate)
-      : programmeRate;
-    const target =
-      approved && agreement?.qualifying_target != null
-        ? Number(agreement.qualifying_target)
-        : option === "A"
-          ? Number(settings.option_a_target)
-          : Number(settings.option_b_target);
+    // Tiered commission (2026-12-02): the rate is set by this month's paid
+    // keys and applies to every sale in the month. All of it is computed in
+    // mentor_commission_balance; nothing here recalculates money.
+    const option = "B";
+    const rate = num(bal.tier_rate) || Number(settings.option_b_rate);
+    const nextMin = bal.next_tier_min == null ? null : Number(bal.next_tier_min);
 
     const s = (score ?? {}) as Record<string, unknown>;
     const qualifying = Number(s.qualifying_keys ?? 0);
-    const monthQualifying = Number(s.qualifying_keys_this_month ?? 0);
-    const monthRevenue = Number(s.qualifying_revenue_this_month ?? 0);
+    const monthQualifying = Number(bal.month_keys ?? s.qualifying_keys_this_month ?? 0);
+    const monthRevenue = Number(bal.month_revenue ?? s.qualifying_revenue_this_month ?? 0);
     const lifetimeRevenue = Number(s.qualifying_revenue ?? 0);
 
-    // Option A counts toward a lifetime target; Option B resets every month.
-    const progressCount = option === "A" ? qualifying : monthQualifying;
-    const targetMet = progressCount >= target;
+    // The ring counts toward the next tier; at the top tier it is simply full.
+    const target = nextMin ?? monthQualifying;
+    const progressCount = monthQualifying;
+    const targetMet = nextMin == null;
 
     const paidOut = (payouts ?? [])
       .filter((p) => p.status === "paid")
       .reduce((t, p) => t + num(p.amount), 0);
 
-    // Earned is only ever quoted once the target is met and the agreement is
-    // approved. Showing a commission figure to somebody who has not met either
-    // is how a platform ends up arguing about money it never owed.
-    const earnedThisMonth = approved && targetMet && option === "B" ? monthRevenue * rate : 0;
-    const earnedLifetime = approved && option === "A" && targetMet ? lifetimeRevenue * rate : 0;
+    const earnedThisMonth = approved ? num(bal.month_earned) : 0;
+    const earnedLifetime = approved ? num(bal.earned) : 0;
 
     return json({
       success: true,
@@ -535,7 +527,7 @@ Deno.serve(async (req: Request) => {
       },
       programme: {
         option,
-        optionLabel: option === "A" ? "Giveaway & target" : "Direct sales",
+        optionLabel: "Tiered",
         rate,
         rateInForce: approved,
         target,
@@ -544,6 +536,11 @@ Deno.serve(async (req: Request) => {
         websiteThreshold: Number(settings.website_threshold),
         agreementVersion: settings.agreement_version,
         currency: "ZAR",
+        tierName: (bal.tier_name as string) ?? null,
+        nextTierName: (bal.next_tier_name as string) ?? null,
+        nextTierMin: nextMin,
+        nextTierRate: bal.next_tier_rate == null ? null : num(bal.next_tier_rate),
+        tiers: settings.commission_tiers ?? [],
       },
       month: { label: month.label, start: month.start, end: month.end },
       scoreboard: {

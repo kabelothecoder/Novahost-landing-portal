@@ -22,6 +22,12 @@ export interface AffiliateProgramme {
   websiteThreshold: number;
   agreementVersion: string;
   currency: string;
+  /** Tiered commission: this month's paid keys set the rate for all of them. */
+  tierName?: string | null;
+  nextTierName?: string | null;
+  nextTierMin?: number | null;
+  nextTierRate?: number | null;
+  tiers?: Array<{ name: string; min: number; rate: number }>;
 }
 
 export interface AffiliateScoreboard {
