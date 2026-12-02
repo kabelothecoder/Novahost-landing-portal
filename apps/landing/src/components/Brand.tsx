@@ -37,7 +37,7 @@ export function Wordmark({ size = 30 }: { size?: number }) {
 /** Small uppercase mono label that opens a section. */
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E869A]">
+    <p className="mb-3 text-[13px] font-semibold text-violet">
       {children}
     </p>
   );
@@ -52,7 +52,7 @@ export function Heading({
 }) {
   return (
     <h2
-      className={`font-display text-[clamp(1.9rem,4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] ${className}`}
+      className={`font-display text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.07] tracking-[-0.025em] text-ink ${className}`}
       style={{ textWrap: "balance" }}
     >
       {children}

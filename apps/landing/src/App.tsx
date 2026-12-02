@@ -5,6 +5,9 @@ import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
 import Refunds from "@/pages/Refunds";
 import Contact from "@/pages/Contact";
+import Robots from "@/pages/Robots";
+import Guide from "@/pages/Guide";
+import RobotPage from "@/pages/RobotPage";
 
 /**
  * Client-side navigation keeps the previous scroll offset, which lands you
@@ -41,6 +44,9 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/guide" element={<Guide />} />
+        <Route path="/robots" element={<Robots />} />
+        <Route path="/r/:slug" element={<RobotPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

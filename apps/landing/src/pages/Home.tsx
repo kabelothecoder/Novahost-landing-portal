@@ -1,535 +1,401 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BatteryCharging,
   Building2,
-  CalendarClock,
   Check,
-  Cpu,
+  ChevronRight,
   Fingerprint,
   Gauge,
   Layers,
   MonitorOff,
-  Server,
-  ShieldCheck,
-  Smartphone,
+  Plus,
   SlidersHorizontal,
   Target,
   Trophy,
   Users,
   WifiOff,
-  X,
 } from "lucide-react";
-import { Heading, Mark, SectionLabel, VISOR, VisorRule } from "@/components/Brand";
-import { DownloadButtons } from "@/components/DownloadButtons";
+import { Heading, SectionLabel } from "@/components/Brand";
 import { Footer } from "@/components/Footer";
-import { CinematicHero } from "@/components/ui/cinematic-landing-hero";
-import PricingSection from "@/components/ui/pricing-section-1";
 import { Header } from "@/components/Header";
 import { Reveal } from "@/components/Reveal";
-import { PAYPAL_DAYS, PAYPAL_PRICE_USD } from "@/lib/site";
-
-// ─── Content ─────────────────────────────────────────────────────────────────
+import { APP_PRICE_ZAR, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD } from "@/lib/site";
+import { listRobots, safeAccent, symbolList, type RobotCard, zar } from "@/lib/robots";
 
 /**
- * The whole repositioning in one table.
- *
- * An Expert Advisor is a program that trades a MetaTrader account for you. The
- * catch has always been that it only runs while MetaTrader is open on a
- * computer, which is why serious users rent a VPS. That is the problem NovaHost
- * removes, and this is the clearest way to say so.
+ * The marketing home page, redesigned 2026-12-02: white, premium, minimal.
+ * One accent (violet), huge type, generous space, real app screens. No fake
+ * testimonials and no invented results: the robot grid shows only published
+ * robot pages, and hides itself when there are none.
  */
+
+const PRICE_LINE = `R${APP_PRICE_ZAR} / ${PAYPAL_DAYS} days`;
+const USD_LINE = `about US$${PAYPAL_PRICE_USD.toFixed(2)}`;
+
 const COMPARISON = [
   ["Somewhere to run it", "A PC left on, or a rented VPS", "Nothing. We run it for you"],
-  ["What it costs to keep running", "Electricity, or ~$15 a month for a VPS", "$" + PAYPAL_PRICE_USD + " once off for " + PAYPAL_DAYS + " days, hosting included"],
-  ["When your machine is off", "The bot stops trading", "The bot keeps trading"],
+  ["Cost to keep running", "Electricity, or ~$15/month for a VPS", `${PRICE_LINE}, hosting included`],
+  ["When your machine is off", "The robot stops", "The robot keeps trading"],
   ["Setting it up", "Install MetaTrader, attach the EA, tune it", "Enter a key, connect your broker"],
   ["Watching it", "Remote desktop into the VPS", "Open the app"],
 ] as const;
 
 const STEPS = [
-  {
-    n: "01",
-    title: "Get the app",
-    body: "Open the app in your phone's browser — iPhone or Android — and add it to your home screen. No App Store, no Play Store. Pay once with PayPal for 60 days of access.",
-  },
-  {
-    n: "02",
-    title: "Enter your licence key",
-    body: "Your key is what tells NovaHost which robot to run for you. Type it in once; the app binds to your handset and you are done with setup screens.",
-  },
-  {
-    n: "03",
-    title: "Connect your broker",
-    body: "Your own MT4 or MT5 account, at whichever broker you already use. Server, login, password. Your funds stay in your account and never move anywhere else.",
-  },
-  {
-    n: "04",
-    title: "Leave it running",
-    body: "The robot trades your account from our servers, not from your handset. Close the app, lock the phone, let the battery die — it keeps going.",
-  },
+  ["Install the app", "Open app.novahost-ea.app in Safari and add it to your Home Screen. No App Store."],
+  ["Pay and enter your key", `${PRICE_LINE} with PayPal, then type the licence key from your robot provider.`],
+  ["Connect your broker", "Your own MT4 or MT5 login. Your money never leaves your broker."],
+  ["Leave it running", "Trades run on our servers. Lock the phone, let the battery die. It keeps going."],
 ] as const;
 
 const FEATURES = [
-  {
-    icon: MonitorOff,
-    title: "No PC. No VPS.",
-    body: "The one thing an Expert Advisor has always needed is a machine left switched on. NovaHost is that machine, so you do not have to own one or rent one.",
-  },
-  {
-    icon: BatteryCharging,
-    title: "Nothing runs on your phone",
-    body: "Execution happens server-side. The app is where you watch and configure — it is not where the trading happens, so it costs you no battery and no data to keep a position open.",
-  },
-  {
-    icon: Gauge,
-    title: "Sized to your balance",
-    body: "Lots are calculated against what is actually in your account and the risk you set, so the same robot trades a R5 000 account and a R500 000 one correctly.",
-  },
-  {
-    icon: SlidersHorizontal,
-    title: "Your limits, not the bot's",
-    body: "Set risk per trade and how many positions may be open at once. A trade that would break your own rules never reaches your broker.",
-  },
-  {
-    icon: Layers,
-    title: "Only the symbols you allow",
-    body: "Decide which instruments the robot may touch. Anything outside that list is refused, even when the robot asks for it.",
-  },
-  {
-    icon: Building2,
-    title: "Any MT4 or MT5 broker",
-    body: "No approved broker list, no account to move, nothing to migrate. If your broker gives you MetaTrader credentials, NovaHost can use them.",
-  },
-  {
-    icon: Fingerprint,
-    title: "One licence, one phone",
-    body: "Your key binds to your handset the first time you use it, so it cannot be passed around. Changing phones is a deliberate step rather than an accident.",
-  },
-  {
-    icon: WifiOff,
-    title: "Survives a dead signal",
-    body: "Lose connectivity and the app keeps working on its last known good licence for several days, instead of locking you out at the worst possible moment.",
-  },
+  [MonitorOff, "No PC. No VPS.", "NovaHost is the machine that stays switched on, so you don't own one or rent one."],
+  [BatteryCharging, "Nothing runs on your phone", "Execution is server-side. The app is where you watch and configure."],
+  [Gauge, "Sized to your balance", "Lots follow your real balance and the risk you set, on small and large accounts alike."],
+  [SlidersHorizontal, "Your limits, not the bot's", "Risk per trade and max open positions. Trades that break your rules never reach your broker."],
+  [Layers, "Only symbols you allow", "Pick the instruments the robot may touch. Everything else is refused."],
+  [Building2, "Any MT4 or MT5 broker", "No approved list and nothing to migrate. Your broker, your account."],
+  [Fingerprint, "One licence, one phone", "Your key binds to your handset, so it can't be passed around."],
+  [WifiOff, "Survives a dead signal", "Lose connection and the app keeps working on its last good licence for days."],
 ] as const;
 
-const SCANNER_POINTS = [
-  "Screenshot any chart, from any platform",
-  "Get an entry, a stop and a target — not a vibe",
-  "Scored against the same risk rules your robot uses",
-  "Refuses images that are not charts, instead of inventing a read",
-] as const;
-
-/** The headline features for traders who run more than one account. */
-const POWER_FEATURES = [
-  {
-    icon: Users,
-    title: "Multiple broker accounts",
-    body: "Run the same robot on more than one MT4/MT5 account from a single licence — your personal account and a funded one, side by side, each with its own lot size.",
-    points: ["One licence, several accounts", "Own lot multiplier per account", "Switch between them in the app"],
-  },
-  {
-    icon: Trophy,
-    title: "Funded & challenge accounts",
-    body: "Tag an account as a challenge or funded account, add the firm's daily loss limit and max drawdown, and track your progress to the phase target.",
-    points: ["Daily loss and max drawdown rules", "Phase 1, Phase 2 or Funded", "Lot size as a % of challenge balance"],
-  },
-  {
-    icon: Target,
-    title: "Daily target lock",
-    body: "Set a daily profit target and a loss limit. When one is hit, you choose: the robot stops for the day, or it keeps going.",
-    points: ["Stop at target, or keep trading", "Daily loss limit as a hard floor", "Alert the moment either is hit"],
-  },
-] as const;
-
-const VOICE_POINTS = [
-  "Push to talk — it only listens while you hold the mic",
-  "Answers out loud, in the robot's own voice",
-  "Trade ideas are tap-to-confirm, never automatic",
+const POWER = [
+  [Users, "Multiple broker accounts", "One licence, several MT4/MT5 accounts, each with its own lot size."],
+  [Trophy, "Funded & challenge accounts", "Daily loss and max drawdown rules, Phase 1, Phase 2 or Funded."],
+  [Target, "Daily target lock", "Stop for the day at your profit target or loss limit, or keep going. Your call."],
 ] as const;
 
 const FAQ = [
-  {
-    q: "What is an Expert Advisor?",
-    a: "A program that trades a MetaTrader account according to a fixed strategy — entries, stops and targets, without you pressing anything. Traders call them EAs, robots or bots. They are ordinary software, not a guarantee of profit.",
-  },
-  {
-    q: "Do I need a computer?",
-    a: "No, and that is the whole point. An EA normally only runs while MetaTrader is open on a PC, which is why people rent a VPS to keep one alive. NovaHost runs it instead, so all you need is the app and your broker login.",
-  },
-  {
-    q: "Does it still trade when my phone is off?",
-    a: "Yes. Orders are placed on our servers against your broker account, so the handset can be asleep, out of signal or flat. The app is a window onto what is happening, not the thing making it happen.",
-  },
-  {
-    q: "Where does my licence key come from?",
-    a: "From whoever supplied your robot. The key is what tells NovaHost which strategy to run on your account — without one the app has nothing to do, so get your key before you buy.",
-  },
-  {
-    q: "Is my money safe?",
-    a: "Your funds stay in your own broker account and NovaHost never holds, moves or withdraws them. It places trades, nothing else. That said, an EA can lose money — trade only what you can afford to lose.",
-  },
-  {
-    q: "Is this a subscription?",
-    a: "No auto-billing. You pay $" + PAYPAL_PRICE_USD + " once for " + PAYPAL_DAYS + " days of access, and pay again only if you want more. No billing token is left sitting against your card.",
-  },
-  {
-    q: "Which brokers work?",
-    a: "Any broker that gives you MetaTrader 4 or MetaTrader 5 credentials. There is no approved list and nothing to switch to.",
-  },
-  {
-    q: "I got a new phone. Now what?",
-    a:
-      "Your licence binds to one handset, so moving it is a deliberate step from the app that keeps your existing key and shifts it across. It exists to stop one key being shared around, not to punish you for upgrading.",
-  },
+  ["What is an Expert Advisor?", "A program that trades a MetaTrader account with a fixed strategy: entries, stops and targets, without you pressing anything. Traders call them EAs, robots or bots. They are software, not a guarantee of profit."],
+  ["Do I need a computer?", "No. An EA normally only runs while MetaTrader is open on a PC, which is why people rent a VPS. NovaHost runs it for you; you need the app and your broker login."],
+  ["Does it trade when my phone is off?", "Yes. Orders are placed from our servers against your broker account. The app is a window onto what's happening, not the thing making it happen."],
+  ["Where does my licence key come from?", "From whoever supplied your robot. The key tells NovaHost which strategy to run. Get it before you pay."],
+  ["Is my money safe?", "Your funds stay in your own broker account. NovaHost never holds, moves or withdraws them. A robot can still lose money: trade only what you can afford to lose."],
+  ["Is this a subscription?", `No auto-billing. You pay ${PRICE_LINE} (${USD_LINE}) with PayPal and pay again only if you want more time.`],
+  ["Which brokers work?", "Any broker that gives you MetaTrader 4 or 5 credentials."],
+  ["I got a new phone. Now what?", "Moving your licence is a deliberate step in the app that keeps your key. It exists to stop key sharing, not to punish upgrades."],
 ] as const;
 
-/** A captured app screen in a slim phone frame. */
-function AppScreen({ src, alt }: { src: string; alt: string }) {
+/** A real app screen in a clean iPhone frame. */
+function Phone({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-[340px]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-10 rounded-full opacity-[0.22] blur-[90px]"
-        style={{ background: VISOR }}
-      />
-      <div className="relative overflow-hidden rounded-[2.6rem] border border-[#2A2E3A] bg-black p-2 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)]">
-        <img src={src} alt={alt} loading="lazy" className="w-full rounded-[2.1rem]" />
+    <div className={`relative mx-auto w-full max-w-[300px] ${className}`}>
+      <div className="rounded-[3rem] bg-[#1D1D1F] p-[9px] shadow-[0_50px_100px_-30px_rgba(29,29,31,0.45)]">
+        <img src={src} alt={alt} loading="lazy" className="w-full rounded-[2.5rem]" />
       </div>
     </div>
   );
 }
 
-// ─── Page ────────────────────────────────────────────────────────────────────
+function RobotGrid() {
+  const [robots, setRobots] = useState<RobotCard[] | null>(null);
+  useEffect(() => {
+    listRobots().then(setRobots).catch(() => setRobots([]));
+  }, []);
+  if (!robots || robots.length === 0) return null;
+
+  return (
+    <section id="robots" className="scroll-mt-16 px-6 py-28">
+      <div className="mx-auto max-w-[1080px]">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <SectionLabel>Marketplace</SectionLabel>
+            <Heading>Robots you can run today.</Heading>
+          </div>
+          <Link to="/robots" className="inline-flex items-center gap-1 text-[15px] text-violet hover:underline">
+            See all robots <ChevronRight size={16} />
+          </Link>
+        </Reveal>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {robots.slice(0, 6).map((r) => (
+            <Link
+              key={r.slug}
+              to={`/r/${r.slug}`}
+              className="group rounded-3xl bg-surface p-6 transition-transform duration-300 hover:-translate-y-1"
+            >
+              <div className="flex items-center gap-3">
+                {r.robot?.avatar ? (
+                  <img src={r.robot.avatar} alt="" className="h-12 w-12 rounded-2xl object-cover" />
+                ) : (
+                  <div className="h-12 w-12 rounded-2xl" style={{ background: safeAccent(r.accent) }} />
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-[17px] font-semibold text-ink">{r.robot?.name ?? r.headline}</p>
+                  <p className="truncate text-[13px] text-ink-3">by {r.mentor}</p>
+                </div>
+              </div>
+              {r.tagline && <p className="mt-4 line-clamp-2 text-[14px] text-ink-2">{r.tagline}</p>}
+              <div className="mt-5 flex items-center justify-between text-[13px]">
+                <span className="text-ink-3">{symbolList(r.robot?.symbols).slice(0, 3).join(" · ") || "MT4 / MT5"}</span>
+                {r.priceZar != null && <span className="font-semibold text-ink">{zar(r.priceZar)}</span>}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
+      <Header />
+
       {/* ═══ HERO ═══════════════════════════════════════════════════════════ */}
-      <CinematicHero header={<Header />} />
+      <section className="px-6 pb-8 pt-20 text-center sm:pt-28">
+        <Reveal>
+          <p className="text-[15px] font-semibold text-violet">EA hosting, on your phone</p>
+          <h1
+            className="mx-auto mt-4 max-w-[14ch] font-display text-[clamp(2.9rem,8vw,6rem)] font-semibold leading-[1.02] tracking-[-0.035em]"
+            style={{ textWrap: "balance" }}
+          >
+            Your robot. Your phone. No VPS.
+          </h1>
+          <p className="mx-auto mt-6 max-w-[46ch] text-[clamp(1.05rem,2vw,1.3rem)] leading-relaxed text-ink-3">
+            NovaHost runs your MT4/MT5 Expert Advisor on our servers, around the clock. You watch
+            and control it from an app.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={IOS_APP_URL}
+              className="rounded-full bg-violet px-7 py-3.5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
+            >
+              Get the app
+            </a>
+            <Link to="/guide" className="inline-flex items-center gap-1 text-[16px] text-violet hover:underline">
+              How to use it <ChevronRight size={17} />
+            </Link>
+          </div>
+          <p className="mt-5 text-[13px] text-ink-5">
+            {PRICE_LINE} ({USD_LINE}). No subscription.
+          </p>
+        </Reveal>
 
-      {/* ═══ WHAT IT IS ═════════════════════════════════════════════════════ */}
-      <section id="what-it-is" className="scroll-mt-20 px-6 py-24">
-        <div className="mx-auto max-w-[1140px]">
-          <Reveal index={0}>
-            <SectionLabel>01 &mdash; What NovaHost is</SectionLabel>
-            <Heading className="max-w-[24ch]">A place for your robot to live.</Heading>
-            <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-ink-3">
-              NovaHost is a hosting platform for Expert Advisors. We keep the robot running and
-              place its trades directly on your broker account from our servers &mdash; so the part
-              that used to need a computer is the part you no longer own.
-            </p>
-          </Reveal>
-
-          <Reveal index={1}>
-            <div className="mt-12 overflow-x-auto rounded-2xl border border-edge bg-card">
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-edge">
-                    <th className="px-6 py-5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-4">
-                      &nbsp;
-                    </th>
-                    <th className="px-6 py-5 font-display text-[15px] font-semibold text-ink-2">
-                      <span className="inline-flex items-center gap-2">
-                        <Cpu size={15} className="text-ink-4" />
-                        Running it yourself
-                      </span>
-                    </th>
-                    <th className="px-6 py-5 font-display text-[15px] font-semibold">
-                      <span className="inline-flex items-center gap-2">
-                        <Server size={15} className="text-cyan" />
-                        On NovaHost
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARISON.map(([label, before, after], i) => (
-                    <tr key={label} className={i < COMPARISON.length - 1 ? "border-b border-hairline" : ""}>
-                      <td className="px-6 py-4 text-[13.5px] font-medium text-ink-2">{label}</td>
-                      <td className="px-6 py-4 text-[14px] text-ink-4">
-                        <span className="inline-flex items-start gap-2">
-                          <X size={14} className="mt-[3px] shrink-0 text-[#F0729E]" />
-                          {before}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-[14px] text-ink-2">
-                        <span className="inline-flex items-start gap-2">
-                          <Check size={14} className="mt-[3px] shrink-0 text-[#37D399]" />
-                          {after}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <Reveal className="mt-16">
+          <div className="relative mx-auto max-w-[760px]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-10 top-24 -z-0 h-[60%] rounded-full bg-violet/10 blur-[90px]"
+            />
+            <div className="relative flex items-end justify-center gap-6">
+              <Phone src="/app/scanner.png" alt="NovaHost chart scanner" className="hidden max-w-[230px] translate-y-10 opacity-90 sm:block" />
+              <Phone src="/app/home.png" alt="NovaHost app home screen" className="z-10" />
+              <Phone src="/app/voice.png" alt="NovaHost voice assistant" className="hidden max-w-[230px] translate-y-10 opacity-90 sm:block" />
             </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ═══ TRUST STRIP ═══════════════════════════════════════════════════ */}
+      <section className="border-y border-hairline px-6 py-8">
+        <div className="mx-auto grid max-w-[1080px] grid-cols-1 gap-6 text-center sm:grid-cols-3">
+          {[
+            ["24/7", "Runs on our servers"],
+            ["Any", "MT4 or MT5 broker"],
+            ["0", "Funds held by NovaHost"],
+          ].map(([big, small]) => (
+            <div key={small}>
+              <p className="font-display text-[34px] font-semibold tracking-tight">{big}</p>
+              <p className="text-[14px] text-ink-3">{small}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══ WHY ═══════════════════════════════════════════════════════════ */}
+      <section id="what-it-is" className="scroll-mt-16 px-6 py-28">
+        <div className="mx-auto max-w-[1080px]">
+          <Reveal className="max-w-[720px]">
+            <SectionLabel>Why NovaHost</SectionLabel>
+            <Heading>An Expert Advisor needs a computer that never sleeps. Now it doesn't.</Heading>
+          </Reveal>
+          <Reveal className="mt-14 overflow-hidden rounded-3xl border border-hairline">
+            <div className="grid grid-cols-3 bg-surface px-6 py-4 text-[13px] font-semibold text-ink-3">
+              <span />
+              <span>The old way</span>
+              <span className="text-violet">With NovaHost</span>
+            </div>
+            {COMPARISON.map(([row, old, nova]) => (
+              <div key={row} className="grid grid-cols-3 gap-4 border-t border-hairline px-6 py-5 text-[15px]">
+                <span className="font-medium text-ink">{row}</span>
+                <span className="text-ink-3">{old}</span>
+                <span className="text-ink">{nova}</span>
+              </div>
+            ))}
           </Reveal>
         </div>
       </section>
 
       {/* ═══ HOW IT WORKS ═══════════════════════════════════════════════════ */}
-      <section id="how-it-works" className="scroll-mt-20 border-t border-hairline px-6 py-24">
-        <div className="mx-auto max-w-[1140px]">
-          <Reveal index={0}>
-            <SectionLabel>02 &mdash; How it works</SectionLabel>
-            <Heading className="max-w-[22ch]">Four steps, then you leave it alone.</Heading>
-            <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-3">
-              Setup takes one sitting. After that the app is somewhere you check, not somewhere you
-              have to be.
-            </p>
+      <section id="how-it-works" className="scroll-mt-16 bg-surface px-6 py-28">
+        <div className="mx-auto max-w-[1080px]">
+          <Reveal className="text-center">
+            <SectionLabel>How it works</SectionLabel>
+            <Heading>Four steps. About ten minutes.</Heading>
           </Reveal>
-
-          <ol className="mt-14 grid gap-5 md:grid-cols-2">
-            {STEPS.map((s, i) => (
-              <Reveal
-                key={s.n}
-                index={i + 1}
-                className="relative overflow-hidden rounded-2xl border border-edge bg-card p-8"
-              >
-                <VisorRule className="absolute inset-x-8 top-0" />
-                <p className="font-mono text-[11px] font-bold tracking-[0.18em] text-cyan">{s.n}</p>
-                <h3 className="mt-4 font-display text-[21px] font-bold tracking-[-0.02em]">
-                  {s.title}
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-ink-3">{s.body}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ═══ THE APP ═══════════════════════════════════════ */}
-      <section id="the-app" className="scroll-mt-20 border-t border-hairline px-6 py-24">
-        <div className="mx-auto max-w-[1140px]">
-          <Reveal index={0}>
-            <SectionLabel>03 &mdash; The app</SectionLabel>
-            <Heading className="max-w-[22ch]">One app, every phone.</Heading>
-            <p className="mt-4 max-w-[58ch] text-[16px] leading-relaxed text-ink-3">
-              The same app runs on iPhone and Android. Open it in your phone&rsquo;s browser, add it
-              to your home screen, and it opens full screen with its own icon &mdash; no App Store,
-              no Play Store, no waiting on a review.
-            </p>
-          </Reveal>
-
-          <Reveal
-            index={1}
-            className="relative mt-14 overflow-hidden rounded-2xl border border-edge bg-card p-8"
-          >
-            <VisorRule className="absolute inset-x-8 top-0" />
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#23262F] bg-hairline">
-              <Smartphone size={19} className="text-cyan" />
-            </span>
-            <h3 className="mt-5 font-display text-[21px] font-bold tracking-[-0.02em]">
-              iPhone &amp; Android
-            </h3>
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-              {[
-                "Add to Home Screen, done in seconds",
-                "Full screen, own icon, no browser bar",
-                "Updates arrive without a reinstall",
-                "Same account on whichever phone you use",
-              ].map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink-2">
-                  <Check size={15} className="mt-[3px] shrink-0 text-cyan" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          {/* ─── What the app carries ─── */}
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f, i) => (
-              <Reveal
-                key={f.title}
-                index={(i % 4) + 1}
-                className="rounded-2xl border border-edge bg-card p-6"
-              >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#23262F] bg-hairline">
-                  <f.icon size={17} className="text-cyan" />
-                </span>
-                <h3 className="mt-5 font-display text-[16.5px] font-semibold tracking-[-0.015em]">
-                  {f.title}
-                </h3>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-ink-3">{f.body}</p>
+          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([title, body], i) => (
+              <Reveal key={title} className="rounded-3xl bg-white p-7">
+                <p className="font-display text-[44px] font-semibold leading-none text-violet">{i + 1}</p>
+                <p className="mt-6 text-[19px] font-semibold">{title}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-3">{body}</p>
               </Reveal>
             ))}
           </div>
-
-          <Reveal index={5}>
-            <p className="mt-8 flex items-center gap-2 text-[13.5px] text-ink-4">
-              <CalendarClock size={14} className="shrink-0 text-cyan" />
-              The app carries the market wire and the week&rsquo;s economic calendar, so you know
-              what is about to move before a position is open.
-            </p>
-          </Reveal>
+          <div className="mt-12 text-center">
+            <Link to="/guide" className="inline-flex items-center gap-1 text-[16px] text-violet hover:underline">
+              Read the full step-by-step guide <ChevronRight size={17} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ═══ CHART SCANNER ══════════════════════════════════════════════════ */}
-      <section className="border-t border-hairline px-6 py-24">
-        <div className="mx-auto grid max-w-[1140px] items-center gap-14 lg:grid-cols-2">
-          <Reveal index={0}>
-            <SectionLabel>AI chart scanner</SectionLabel>
-            <Heading className="max-w-[18ch]">A second opinion on any chart.</Heading>
-            <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-ink-3">
-              Sometimes you want to take your own trade rather than the robot&rsquo;s. Screenshot
-              the chart, hand it to the scanner, and get a structured read back &mdash; the levels,
-              the reasoning, and an honest score against the risk rules you already set.
-            </p>
-            <ul className="mt-8 space-y-3.5">
-              {SCANNER_POINTS.map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-[15px] text-ink-2">
-                  <Check size={16} className="mt-[3px] shrink-0 text-cyan" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[13.5px] text-ink-4">
-              One free scan every month is included with your plan.
+      {/* ═══ THE APP ════════════════════════════════════════════════════════ */}
+      <section id="the-app" className="scroll-mt-16 px-6 py-28">
+        <div className="mx-auto grid max-w-[1080px] items-center gap-16 lg:grid-cols-2">
+          <Reveal>
+            <SectionLabel>The app</SectionLabel>
+            <Heading>Everything in your pocket. Nothing running on it.</Heading>
+            <p className="mt-6 max-w-[44ch] text-[17px] leading-relaxed text-ink-3">
+              See every trade, balance and position live. Set your risk once. The robot does the
+              rest from our servers.
             </p>
           </Reveal>
+          <Reveal>
+            <Phone src="/app/home.png" alt="Live robot dashboard" />
+          </Reveal>
+        </div>
 
-          <Reveal index={1}>
-            <AppScreen src="/app/scanner.png" alt="NovaHost AI chart scanner screen" />
-          </Reveal>
+        <div className="mx-auto mt-28 grid max-w-[1080px] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(([Icon, title, body]) => (
+            <Reveal key={title}>
+              <Icon size={26} strokeWidth={1.6} className="text-violet" />
+              <p className="mt-4 text-[17px] font-semibold">{title}</p>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-3">{body}</p>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* ═══ VOICE ══════════════════════════════════════════════════════════ */}
-      <section className="border-t border-hairline px-6 py-24">
-        <div className="mx-auto grid max-w-[1140px] items-center gap-14 lg:grid-cols-2">
-          <Reveal index={1} className="order-2 lg:order-1">
-            <AppScreen src="/app/voice.png" alt="NovaHost home with the push-to-talk mic" />
-          </Reveal>
-          <Reveal index={0} className="order-1 lg:order-2">
-            <SectionLabel>New in the app</SectionLabel>
-            <Heading className="max-w-[18ch]">Talk to your robot.</Heading>
-            <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-ink-3">
-              Hold the mic and ask how the account is doing, what the robot just did, or what is on
-              the calendar. It answers out loud. Ask for a trade and it drafts the idea and waits
-              &mdash; nothing is sent until you tap to confirm.
-            </p>
-            <ul className="mt-8 space-y-3.5">
-              {VOICE_POINTS.map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-[15px] text-ink-2">
-                  <Check size={16} className="mt-[3px] shrink-0 text-cyan" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+      {/* ═══ SCANNER + VOICE ════════════════════════════════════════════════ */}
+      <section className="bg-surface px-6 py-28">
+        <div className="mx-auto grid max-w-[1080px] gap-6 lg:grid-cols-2">
+          {[
+            ["/app/scanner.png", "AI chart scanner", "Screenshot any chart. Get an entry, a stop and a target, scored against your own risk rules."],
+            ["/app/voice.png", "Talk to your robot", "Push to talk. It answers out loud. Trade ideas are always tap-to-confirm, never automatic."],
+          ].map(([src, title, body]) => (
+            <Reveal key={title} className="overflow-hidden rounded-[2rem] bg-white px-8 pt-10 text-center">
+              <p className="text-[26px] font-semibold tracking-tight">{title}</p>
+              <p className="mx-auto mt-3 max-w-[38ch] text-[15.5px] leading-relaxed text-ink-3">{body}</p>
+              <Phone src={src} alt={title} className="mt-10 max-w-[240px] translate-y-6" />
+            </Reveal>
+          ))}
         </div>
       </section>
 
       {/* ═══ POWER FEATURES ═════════════════════════════════════════════════ */}
-      <section id="features" className="relative scroll-mt-20 overflow-hidden border-t border-hairline px-6 py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[900px] -translate-x-1/2 rounded-full opacity-[0.12] blur-[120px]"
-          style={{ background: VISOR }}
-        />
-        <div className="relative mx-auto max-w-[1140px]">
-          <Reveal index={0}>
-            <SectionLabel>Built for serious traders</SectionLabel>
-            <Heading className="max-w-[22ch]">Every account. Every rule. One robot.</Heading>
-            <p className="mt-4 max-w-[58ch] text-[16px] leading-relaxed text-ink-3">
-              Passing a prop-firm challenge, running a personal account next to a funded one, or
-              just want the robot to stop once the day is made &mdash; it is all in the app.
-            </p>
+      <section className="px-6 py-28">
+        <div className="mx-auto max-w-[1080px]">
+          <Reveal className="text-center">
+            <SectionLabel>For serious traders</SectionLabel>
+            <Heading>Built for funded accounts too.</Heading>
           </Reveal>
-
           <div className="mt-14 grid gap-5 lg:grid-cols-3">
-            {POWER_FEATURES.map((f, i) => (
-              <Reveal
-                key={f.title}
-                index={i + 1}
-                className="relative overflow-hidden rounded-2xl border border-edge bg-card p-8"
-              >
-                <VisorRule className="absolute inset-x-8 top-0" />
-                <span
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-ground"
-                  style={{ backgroundImage: VISOR }}
-                >
-                  <f.icon size={21} />
-                </span>
-                <h3 className="mt-6 font-display text-[21px] font-bold tracking-[-0.02em]">{f.title}</h3>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-ink-3">{f.body}</p>
-                <ul className="mt-6 space-y-2.5">
-                  {f.points.map((t) => (
-                    <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink-2">
-                      <Check size={15} className="mt-[3px] shrink-0 text-cyan" />
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
+            {POWER.map(([Icon, title, body]) => (
+              <Reveal key={title} className="rounded-3xl border border-hairline p-8">
+                <Icon size={26} strokeWidth={1.6} className="text-violet" />
+                <p className="mt-5 text-[19px] font-semibold">{title}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-3">{body}</p>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
+      <RobotGrid />
+
       {/* ═══ PRICING ════════════════════════════════════════════════════════ */}
-      <section id="pricing" className="scroll-mt-20 border-t border-hairline">
-        <PricingSection />
+      <section id="pricing" className="scroll-mt-16 bg-surface px-6 py-28">
+        <div className="mx-auto max-w-[1080px] text-center">
+          <Reveal>
+            <SectionLabel>Pricing</SectionLabel>
+            <Heading>One price. Everything included.</Heading>
+          </Reveal>
+          <Reveal className="mx-auto mt-14 max-w-[440px] rounded-[2rem] bg-white p-10 text-left shadow-[0_30px_80px_-40px_rgba(29,29,31,0.25)]">
+            <p className="text-[15px] font-semibold text-ink-3">NovaHost app access</p>
+            <p className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-[56px] font-semibold leading-none tracking-tight">R{APP_PRICE_ZAR}</span>
+              <span className="text-[17px] text-ink-3">/ {PAYPAL_DAYS} days</span>
+            </p>
+            <p className="mt-2 text-[14px] text-ink-3">{USD_LINE} via PayPal · no auto-billing</p>
+            <ul className="mt-8 space-y-3 text-[15px]">
+              {[
+                "Your robot hosted 24/7, no VPS",
+                "Any MT4 or MT5 broker",
+                "Risk, symbol and daily limits",
+                "Multiple and funded accounts",
+                "1 free chart scan every month",
+              ].map((x) => (
+                <li key={x} className="flex gap-3">
+                  <Check size={18} className="mt-0.5 shrink-0 text-violet" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={IOS_APP_URL}
+              className="mt-9 flex items-center justify-center gap-2 rounded-full bg-violet py-3.5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
+            >
+              Get the app <ArrowRight size={17} />
+            </a>
+            <p className="mt-4 text-center text-[12.5px] text-ink-5">
+              You pay inside the app, after installing it. Extra chart scans: R150 for 20.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       {/* ═══ FAQ ════════════════════════════════════════════════════════════ */}
-      <section id="faq" className="scroll-mt-20 border-t border-hairline px-6 py-24">
-        <div className="mx-auto max-w-[1140px]">
-          <Reveal index={0}>
-            <SectionLabel>05 &mdash; Questions</SectionLabel>
-            <Heading className="max-w-[20ch]">The things people ask first.</Heading>
+      <section id="faq" className="scroll-mt-16 px-6 py-28">
+        <div className="mx-auto max-w-[760px]">
+          <Reveal className="text-center">
+            <SectionLabel>Questions</SectionLabel>
+            <Heading>Good to know.</Heading>
           </Reveal>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            {FAQ.map((f, i) => (
-              <Reveal
-                key={f.q}
-                index={(i % 2) + 1}
-                className="rounded-2xl border border-edge bg-card p-7"
-              >
-                <h3 className="font-display text-[17px] font-semibold tracking-[-0.015em]">{f.q}</h3>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-ink-3">{f.a}</p>
-              </Reveal>
+          <div className="mt-12 divide-y divide-hairline border-y border-hairline">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-medium">
+                  {q}
+                  <Plus size={18} className="shrink-0 text-ink-3 transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="mt-3 pr-8 text-[15.5px] leading-relaxed text-ink-3">{a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══ CLOSING ════════════════════════════════════════════════════════ */}
-      <section
-        id="download"
-        className="relative scroll-mt-20 overflow-hidden border-t border-hairline px-6 py-28"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[110px]"
-          style={{ background: VISOR }}
-        />
-        <Reveal index={0} className="relative mx-auto max-w-[640px] text-center">
-          <div className="mx-auto w-fit rounded-[26px] border border-white/10 bg-white/[0.04] p-2.5 backdrop-blur-sm">
-            <Mark size={56} />
-          </div>
-          <Heading className="mt-7">Turn the laptop off.</Heading>
-          <p className="mx-auto mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ink-3">
-            Install the app, enter your licence key, connect your broker. Your robot carries on
-            without the machine it used to need.
+      {/* ═══ FINAL CTA ══════════════════════════════════════════════════════ */}
+      <section id="download" className="px-6 pb-28 text-center">
+        <Reveal className="mx-auto max-w-[760px] rounded-[2.5rem] bg-surface px-8 py-20">
+          <Heading>Put your robot to work.</Heading>
+          <p className="mx-auto mt-4 max-w-[40ch] text-[17px] text-ink-3">
+            Install the app on your iPhone in under a minute.
           </p>
-          <div className="mt-9 flex justify-center">
-            <DownloadButtons />
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={IOS_APP_URL}
+              className="rounded-full bg-violet px-7 py-3.5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
+            >
+              Get the app
+            </a>
+            <Link to="/guide" className="inline-flex items-center gap-1 text-[16px] text-violet hover:underline">
+              Setup guide <ChevronRight size={17} />
+            </Link>
           </div>
-          <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-ink-4">
-            <ShieldCheck size={14} className="text-cyan" />
-            Your broker credentials never leave your account
-          </p>
-          <a
-            href="#what-it-is"
-            className="group mt-8 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-4 transition-colors hover:text-ink-2"
-          >
-            Read how it works first
-            <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-          </a>
         </Reveal>
       </section>
 
