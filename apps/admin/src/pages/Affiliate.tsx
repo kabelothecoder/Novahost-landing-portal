@@ -10,6 +10,7 @@ import {
   Settings2,
   Trophy,
   Users,
+  Wallet,
 } from "lucide-react";
 import { api, type AffiliateSettings } from "@/lib/api";
 import { date, money, relative } from "@/lib/format";
@@ -45,6 +46,123 @@ import { cn } from "@/lib/utils";
  * same views the mentor's own page reads, so nobody can be shown a different
  * number to the one their mentor is looking at.
  */
+
+/**
+ * The weekly EFT queue. Each row is a mentor-requested withdrawal of their
+ * full available balance (computed in SQL). Pay it in the banking app, then
+ * mark it paid with the bank reference; cancelling frees the amount again.
+ */
+function WithdrawalsQueue({ onChanged }: { onChanged: () => void }) {
+  const { toast } = useToast();
+  const { data, error, loading, reload } = useAsync(() => api.withdrawalsList(), []);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const act = async (id: string, status: "paid" | "cancelled") => {
+    const input =
+      status === "paid"
+        ? window.prompt("Bank reference for this EFT:")
+        : window.prompt("Reason for cancelling (the mentor will see it):");
+    if (input === null) return;
+    if (status === "paid" && !input.trim()) {
+      toast({ title: "A bank reference is required", variant: "destructive" });
+      return;
+    }
+    setBusy(id);
+    try {
+      await api.payoutUpdate(
+        id,
+        status,
+        status === "paid" ? input.trim() : undefined,
+        status === "cancelled" ? input.trim() || undefined : undefined,
+      );
+      toast({ title: status === "paid" ? "Marked as paid" : "Withdrawal cancelled" });
+      reload();
+      onChanged();
+    } catch (err) {
+      toast({
+        title: "Could not update",
+        description: err instanceof Error ? err.message : String(err),
+        variant: "destructive",
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (error) return <LoadError error={error} onRetry={reload} />;
+  const rows = data?.withdrawals ?? [];
+
+  return (
+    <Panel
+      title="Withdrawal requests"
+      description="Pay each by EFT to the account below, then mark it paid with the bank reference."
+    >
+      {loading ? (
+        <TableSkeleton rows={3} cols={5} />
+      ) : rows.length === 0 ? (
+        <Empty title="No withdrawals waiting" body="Requests appear here when a mentor presses Withdraw." />
+      ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Mentor</TableHead>
+                <TableHead>Bank account</TableHead>
+                <TableHead>Requested</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-right" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((w) => (
+                <TableRow key={w.payoutId}>
+                  <TableCell>
+                    <p className="font-medium">{w.mentorName}</p>
+                    <p className="text-[12px] text-muted-foreground">{w.mentorEmail ?? "—"}</p>
+                  </TableCell>
+                  <TableCell className="text-[12.5px]">
+                    {w.accountNumber ? (
+                      <>
+                        <p className="font-medium">{w.accountHolder}</p>
+                        <p className="tabular-nums">
+                          {w.bankName} · {w.accountNumber} · {w.accountType ?? "—"}
+                        </p>
+                        <p className="text-muted-foreground">
+                          Branch {w.branchCode ?? "—"} {w.branchName ? `(${w.branchName})` : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <span className="text-destructive">No bank details on file</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    {relative(w.requestedAt)}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{money(w.amount)}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" disabled={busy === w.payoutId} onClick={() => void act(w.payoutId, "paid")}>
+                        Mark paid
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy === w.payoutId}
+                        onClick={() => void act(w.payoutId, "cancelled")}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 const AGREEMENT_TONE: Record<string, string> = {
   approved: "bg-success text-success-foreground hover:bg-success",
@@ -225,10 +343,10 @@ export default function Affiliate() {
         <Stat
           loading={loading}
           label="Waiting on you"
-          value={(totals?.agreementsPending ?? 0) + (totals?.websitesPending ?? 0)}
+          value={(totals?.agreementsPending ?? 0) + (totals?.websitesPending ?? 0) + (totals?.withdrawalsPending ?? 0)}
           icon={Users}
-          tone={(totals?.agreementsPending ?? 0) + (totals?.websitesPending ?? 0) > 0 ? "warn" : "good"}
-          hint={`${totals?.agreementsPending ?? 0} agreements, ${totals?.websitesPending ?? 0} websites`}
+          tone={(totals?.agreementsPending ?? 0) + (totals?.websitesPending ?? 0) + (totals?.withdrawalsPending ?? 0) > 0 ? "warn" : "good"}
+          hint={`${totals?.withdrawalsPending ?? 0} withdrawals, ${totals?.agreementsPending ?? 0} agreements, ${totals?.websitesPending ?? 0} websites`}
         />
       </div>
 
@@ -288,6 +406,13 @@ export default function Affiliate() {
 
       <Tabs defaultValue="mentors">
         <TabsList>
+          <TabsTrigger value="withdrawals" className="gap-1.5">
+            <Wallet className="h-3.5 w-3.5" />
+            Withdrawals
+            {(totals?.withdrawalsPending ?? 0) > 0 && (
+              <Badge className="ml-1 h-5 px-1.5 text-[11px]">{totals!.withdrawalsPending}</Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="mentors">Mentors</TabsTrigger>
           <TabsTrigger value="robots">Robots</TabsTrigger>
           <TabsTrigger value="terms" className="gap-1.5">
@@ -295,6 +420,10 @@ export default function Affiliate() {
             Programme terms
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="withdrawals" className="mt-4">
+          <WithdrawalsQueue onChanged={reload} />
+        </TabsContent>
 
         {/* ---- Mentors ------------------------------------------------------ */}
         <TabsContent value="mentors" className="mt-4">

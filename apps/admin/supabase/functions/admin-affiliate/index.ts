@@ -33,6 +33,7 @@ type Action =
   | "mentor"
   | "payout.create"
   | "payout.update"
+  | "withdrawals"
   | "websites"
   | "website.decide"
   | "settings.update";
@@ -364,6 +365,7 @@ Deno.serve(async (req: Request) => {
           status,
           paid_at: status === "paid" ? new Date().toISOString() : null,
           reference: str(body.reference, 120),
+          ...(str(body.note, 1000) ? { note: str(body.note, 1000) } : {}),
         })
         .eq("id", id);
       if (error) throw error;
@@ -427,6 +429,55 @@ Deno.serve(async (req: Request) => {
 
       console.log("[admin-affiliate] " + (user.email ?? user.id) + " changed the programme terms");
       return json({ success: true });
+    }
+
+    // ---- withdrawals ------------------------------------------------------
+    // The weekly EFT queue: every mentor-requested withdrawal still waiting,
+    // with the bank details from the approved agreement. Paying or cancelling
+    // goes through payout.update.
+    if (action === "withdrawals") {
+      const { data: rows, error } = await svc
+        .from("mentor_payouts")
+        .select("id, mentor_id, amount, currency, requested_at, created_at")
+        .eq("status", "requested")
+        .order("requested_at", { ascending: true });
+      if (error) throw error;
+
+      const ids = (rows ?? []).map((r) => r.mentor_id as string);
+      const names = await nameMentors(ids);
+      const { data: banks, error: bankErr } = ids.length
+        ? await svc
+            .from("mentor_agreements")
+            .select("mentor_id, status, bank_name, account_holder, account_number, account_type, branch_name, branch_code")
+            .in("mentor_id", ids)
+        : { data: [], error: null };
+      if (bankErr) throw bankErr;
+      const bankBy = new Map((banks ?? []).map((b) => [b.mentor_id as string, b]));
+
+      return json({
+        success: true,
+        withdrawals: (rows ?? []).map((r) => {
+          const b = bankBy.get(r.mentor_id as string);
+          const who = names.get(r.mentor_id as string);
+          return {
+            payoutId: r.id,
+            mentorId: r.mentor_id,
+            mentorName: who?.name ?? "Unnamed mentor",
+            mentorEmail: who?.email ?? null,
+            amount: num(r.amount),
+            currency: r.currency,
+            requestedAt: r.requested_at ?? r.created_at,
+            agreementStatus: b?.status ?? "none",
+            // Full account number: somebody has to type it into a banking app.
+            bankName: b?.bank_name ?? null,
+            accountHolder: b?.account_holder ?? null,
+            accountNumber: b?.account_number ?? null,
+            accountType: b?.account_type ?? null,
+            branchName: b?.branch_name ?? null,
+            branchCode: b?.branch_code ?? null,
+          };
+        }),
+      });
     }
 
     // ---- agreements -------------------------------------------------------
@@ -712,6 +763,7 @@ Deno.serve(async (req: Request) => {
         commissionDue: mentors.reduce((t, m) => t + m.commissionDue, 0),
         paidOut: mentors.reduce((t, m) => t + m.paidOut, 0),
         agreementsPending: (agreements ?? []).filter((a) => a.status === "submitted").length,
+        withdrawalsPending: (payouts ?? []).filter((p) => p.status === "requested").length,
         websitesPending: (websites ?? []).filter((w) => w.status === "requested").length,
         // Real money that arrived with no licence key on it, so no mentor can
         // be credited. Shown so the gap is visible rather than mysterious.

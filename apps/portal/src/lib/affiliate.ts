@@ -143,10 +143,23 @@ export interface AffiliatePayout {
   grossRevenue: number;
   commissionRate: number;
   amount: number;
-  status: "pending" | "paid" | "cancelled";
+  status: "requested" | "pending" | "paid" | "cancelled";
   paidAt: string | null;
   reference: string | null;
   note: string | null;
+  requestedAt?: string | null;
+}
+
+/** Computed in SQL (mentor_commission_balance); the page only displays it. */
+export interface AffiliateWithdrawal {
+  earned: number;
+  onHold: number;
+  inProgress: number;
+  paid: number;
+  available: number;
+  minimum: number;
+  holdDays: number;
+  hasOpenRequest: boolean;
 }
 
 export interface AffiliateSummary {
@@ -159,6 +172,7 @@ export interface AffiliateSummary {
   robots: AffiliateRobot[];
   sales: AffiliateSale[];
   payouts: AffiliatePayout[];
+  withdrawal?: AffiliateWithdrawal;
 }
 
 /**
@@ -196,6 +210,9 @@ export async function callAffiliate<T = unknown>(
   }
   return data as T;
 }
+
+export const requestWithdrawal = () =>
+  callAffiliate<{ success: true; amount: number }>({ action: "withdraw.request" });
 
 export const fetchAffiliateSummary = () =>
   callAffiliate<AffiliateSummary & { success: true }>({ action: "summary" });

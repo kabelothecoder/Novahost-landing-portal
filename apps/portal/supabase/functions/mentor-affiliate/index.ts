@@ -35,7 +35,8 @@ type Action =
   | "summary"
   | "agreement.save"
   | "agreement.document-url"
-  | "website.save";
+  | "website.save"
+  | "withdraw.request";
 
 interface Body {
   action?: Action;
@@ -426,6 +427,29 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, status: payload.status });
     }
 
+    // ---- withdraw.request -------------------------------------------------
+    // The balance, the R-minimum and the one-open-request rule are all checked
+    // inside mentor_request_withdrawal under a per-mentor lock. Nothing here
+    // takes an amount from the browser: the request is always the full
+    // available balance.
+    if (action === "withdraw.request") {
+      const { data: row, error } = await svc.rpc("mentor_request_withdrawal", { p_mentor: user.id });
+      if (error) {
+        const code = String(error.message ?? "");
+        const msg = code.includes("NO_AGREEMENT")
+          ? "Your agreement must be approved before you can withdraw."
+          : code.includes("ALREADY_OPEN") || code.includes("mentor_payouts_one_open_request")
+            ? "You already have a withdrawal waiting to be paid."
+            : code.includes("BELOW_MIN")
+              ? "Your available balance is below the minimum withdrawal of R" + Number(settings.withdraw_min ?? 500) + "."
+              : null;
+        if (msg) return json({ success: false, error: msg }, 409);
+        throw error;
+      }
+      console.log("[mentor-affiliate] " + user.id + " requested a withdrawal of R" + row?.amount);
+      return json({ success: true, amount: num(row?.amount) });
+    }
+
     // ---- summary (default) ------------------------------------------------
     const month = monthWindow();
 
@@ -436,6 +460,7 @@ Deno.serve(async (req: Request) => {
       { data: sales, error: salesErr },
       { data: payouts, error: poErr },
       { data: robots },
+      { data: balanceRows, error: balErr },
     ] = await Promise.all([
       svc.from("affiliate_mentor_scoreboard").select("*").eq("mentor_id", user.id).maybeSingle(),
       svc.from("mentor_agreements").select("*").eq("mentor_id", user.id).maybeSingle(),
@@ -454,7 +479,10 @@ Deno.serve(async (req: Request) => {
         .eq("mentor_id", user.id)
         .order("period_start", { ascending: false }),
       svc.from("affiliate_bot_scoreboard").select("*").eq("mentor_id", user.id),
+      svc.rpc("mentor_commission_balance", { p_mentor: user.id }),
     ]);
+    if (balErr) throw balErr;
+    const bal = ((balanceRows ?? []) as Record<string, unknown>[])[0] ?? {};
     if (agErr) throw agErr;
     if (wsErr) throw wsErr;
     if (salesErr) throw salesErr;
@@ -620,7 +648,18 @@ Deno.serve(async (req: Request) => {
         paidAt: p.paid_at,
         reference: p.reference,
         note: p.note,
+        requestedAt: p.requested_at ?? null,
       })),
+      withdrawal: {
+        earned: num(bal.earned),
+        onHold: num(bal.on_hold),
+        inProgress: num(bal.in_progress),
+        paid: num(bal.paid),
+        available: num(bal.available),
+        minimum: num(bal.withdraw_min ?? settings.withdraw_min ?? 500),
+        holdDays: Number(bal.hold_days ?? settings.withdraw_hold_days ?? 7),
+        hasOpenRequest: (payouts ?? []).some((p) => p.status === "requested"),
+      },
     });
   } catch (err) {
     // A raw stack trace on a commission screen reads as "your money is broken".

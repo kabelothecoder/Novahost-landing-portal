@@ -307,6 +307,23 @@ export interface WebsiteRow {
   threshold: number;
 }
 
+export interface WithdrawalRow {
+  payoutId: string;
+  mentorId: string;
+  mentorName: string;
+  mentorEmail: string | null;
+  amount: number;
+  currency: string;
+  requestedAt: string;
+  agreementStatus: string;
+  bankName: string | null;
+  accountHolder: string | null;
+  accountNumber: string | null;
+  accountType: string | null;
+  branchName: string | null;
+  branchCode: string | null;
+}
+
 export interface MentorPayoutRow {
   id: string;
   periodStart: string;
@@ -656,6 +673,7 @@ export const api = {
         commissionDue: number;
         paidOut: number;
         agreementsPending: number;
+        withdrawalsPending?: number;
         websitesPending: number;
         unattributedRevenue: number;
         unattributedPayments: number;
@@ -716,13 +734,22 @@ export const api = {
       ...input,
     }),
 
-  payoutUpdate: (payoutId: string, status: "pending" | "paid" | "cancelled", reference?: string) =>
+  payoutUpdate: (
+    payoutId: string,
+    status: "pending" | "paid" | "cancelled",
+    reference?: string,
+    note?: string,
+  ) =>
     call<Record<string, never>>("admin-affiliate", {
       action: "payout.update",
       payoutId,
       status,
       reference,
+      note,
     }),
+
+  withdrawalsList: () =>
+    call<{ withdrawals: WithdrawalRow[] }>("admin-affiliate", { action: "withdrawals" }),
 
   websitesList: () => call<{ websites: WebsiteRow[] }>("admin-affiliate", { action: "websites" }),
 

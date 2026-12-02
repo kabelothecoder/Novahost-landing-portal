@@ -33,6 +33,7 @@ import {
   count,
   fetchAffiliateSummary,
   rand,
+  requestWithdrawal,
   shortDate,
   type AffiliateSummary,
 } from "@/lib/affiliate";
@@ -101,6 +102,8 @@ export default function Commission() {
   const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<string>("");
   const [data, setData] = useState<AffiliateSummary | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawMsg, setWithdrawMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -122,6 +125,23 @@ export default function Commission() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const withdraw = async () => {
+    const w = data?.withdrawal;
+    if (!w) return;
+    if (!window.confirm(`Withdraw ${rand(w.available)} to the bank account on your agreement?`)) return;
+    setWithdrawing(true);
+    setWithdrawMsg(null);
+    try {
+      const res = await requestWithdrawal();
+      setWithdrawMsg({ ok: true, text: `Request for ${rand(res.amount)} received. Withdrawals are paid by EFT once a week.` });
+      await load();
+    } catch (e) {
+      setWithdrawMsg({ ok: false, text: e instanceof Error ? e.message : "We could not send your request." });
+    } finally {
+      setWithdrawing(false);
+    }
+  };
 
   const loading = status === "loading";
   const s = data?.scoreboard;
@@ -147,7 +167,7 @@ export default function Commission() {
       {
         label: p.option === "A" ? "Toward your target" : "Qualifying this month",
         value: count(s.progressCount),
-        hint: `target ${count(p.target)}`,
+        hint: p.target > 0 ? `target ${count(p.target)}` : "every paid key counts",
       },
       {
         label: "Sales value this month",
@@ -218,6 +238,48 @@ export default function Commission() {
 
       <StatStrip items={stats} loading={loading} />
 
+      {/* ---- Withdraw ------------------------------------------------------ */}
+      {!loading && approved && data?.withdrawal && !isExampleMode() && (() => {
+        const w = data.withdrawal!;
+        const canWithdraw = !w.hasOpenRequest && w.available >= w.minimum;
+        return (
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
+                  <Wallet className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="section-label">Available to withdraw</p>
+                  <p className="tabular mt-0.5 text-2xl font-semibold">{rand(w.available)}</p>
+                  <p className="mt-1 text-[12px] text-muted-foreground">
+                    {rand(w.onHold)} on hold for {w.holdDays} days after a sale · {rand(w.inProgress)} being paid · {rand(w.paid)} paid out
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col items-end gap-1.5">
+                <Button onClick={() => void withdraw()} disabled={!canWithdraw || withdrawing} className="gap-1.5">
+                  {withdrawing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
+                  Withdraw
+                </Button>
+                <p className="text-[11.5px] text-muted-foreground">
+                  {w.hasOpenRequest
+                    ? "Your request is waiting to be paid."
+                    : w.available < w.minimum
+                      ? `Minimum withdrawal is ${rand(w.minimum)}.`
+                      : "Paid by EFT within a week."}
+                </p>
+              </div>
+              {withdrawMsg && (
+                <p className={cn("w-full text-[12.5px]", withdrawMsg.ok ? "text-success" : "text-destructive")}>
+                  {withdrawMsg.text}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* ---- The score --------------------------------------------------- */}
         <Card>
@@ -238,7 +300,9 @@ export default function Commission() {
                 target={p?.target ?? 10}
                 label="qualifying keys"
                 caption={
-                  s?.targetMet
+                  (p?.target ?? 0) === 0
+                    ? `Every paid key earns ${((p?.rate ?? 0) * 100).toFixed(0)}% commission.`
+                    : s?.targetMet
                     ? `Target met. ${p?.rateInForce ? "Commission is accruing" : "It starts accruing once your agreement is approved"} at ${((p?.rate ?? 0) * 100).toFixed(0)}%.`
                     : `${count(Math.max(0, (p?.target ?? 0) - (s?.progressCount ?? 0)))} more to unlock ${((p?.rate ?? 0) * 100).toFixed(0)}% commission${p?.option === "B" ? " this month" : ""}.`
                 }
@@ -575,7 +639,9 @@ export default function Commission() {
                                 ? `Paid ${shortDate(po.paidAt)}`
                                 : po.status === "cancelled"
                                   ? "Cancelled"
-                                  : "Pending"}
+                                  : po.status === "requested"
+                                    ? "Requested"
+                                    : "Pending"}
                             </Badge>
                           </TableCell>
                         </TableRow>
