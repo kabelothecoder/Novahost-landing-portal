@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScoreRing } from "@/components/ScoreRing";
+import { MoneyMoments } from "@/components/MoneyMoments";
 import {
   AGREEMENT_COPY,
   count,
@@ -234,6 +235,10 @@ export default function Commission() {
             </Button>
           </AlertDescription>
         </Alert>
+      )}
+
+      {!loading && approved && data && !isExampleMode() && (
+        <MoneyMoments sales={data.sales} payouts={data.payouts} rate={p?.rate ?? 0.15} />
       )}
 
       <StatStrip items={stats} loading={loading} />
