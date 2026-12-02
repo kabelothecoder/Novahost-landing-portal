@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bot,
   BookOpen,
+  Briefcase,
   KeyRound,
   LayoutDashboard,
   LayoutTemplate,
@@ -62,6 +63,7 @@ const navGroups: Array<{
     items: [
       { title: "Commission", url: "/affiliate", icon: Percent },
       { title: "Web Builder", url: "/builder", icon: LayoutTemplate },
+      { title: "Business Suite", url: "/business", icon: Briefcase },
     ],
   },
   {

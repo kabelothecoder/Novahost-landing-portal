@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { COMPANY } from "@/components/LegalLayout";
-import { KeyRound, Server, ShieldCheck } from "lucide-react";
+import { Briefcase, KeyRound, Percent, Server, ShieldCheck, Wallet } from "lucide-react";
 
 const MAIN_SITE = "https://novahost-ea.app";
 
@@ -21,6 +21,21 @@ const FEATURES = [
     icon: ShieldCheck,
     title: "Approved mentors only",
     body: "Every mentor account is reviewed by hand before it can sign in. Students never use this portal. They use the NovaHost app.",
+  },
+  {
+    icon: Percent,
+    title: "Earn commission",
+    body: "You earn tiered commission on every paid NovaHost app subscription from your students. The more paid keys in a month, the higher your rate on all of that month's sales. Your rate is set in the agreement you sign.",
+  },
+  {
+    icon: Wallet,
+    title: "Weekly payouts",
+    body: "Commission builds up in your portal balance. Once it reaches R500 you can withdraw it, and withdrawals are paid by EFT to your bank account once a week.",
+  },
+  {
+    icon: Briefcase,
+    title: "Business Suite",
+    body: "Track ad spend, cost per customer (CAC) and return on ad spend (ROAS), plan your posts on a content calendar, and run community challenges for your students.",
   },
 ];
 
@@ -93,6 +108,15 @@ export default function Welcome() {
               <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
             </Card>
           ))}
+        </section>
+
+        <section className="mb-16 rounded-lg border border-border bg-muted/30 p-5 text-sm">
+          <h2 className="font-medium">Applying? Use your real links.</h2>
+          <p className="mt-1.5 text-muted-foreground">
+            We approve every mentor by hand. Real, active Instagram, TikTok and group links get
+            approved faster, and we ask how many clients you have. We need to know who is running
+            robots on NovaHost and using the portal's features.
+          </p>
         </section>
       </main>
 

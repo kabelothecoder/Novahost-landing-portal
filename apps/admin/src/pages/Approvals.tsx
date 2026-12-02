@@ -222,6 +222,7 @@ export default function Approvals() {
                   <p className="truncate text-[13px] text-muted-foreground">
                     {r.email ?? "no email"}
                     {r.phone ? ` · ${r.phone}` : ""}
+                    {r.clientCount ? ` · ${r.clientCount} clients` : ""}
                   </p>
 
                   <div className="flex flex-wrap gap-x-4 gap-y-1">

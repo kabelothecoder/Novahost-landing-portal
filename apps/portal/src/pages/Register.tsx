@@ -92,6 +92,7 @@ export default function Register() {
     tiktokLink: "",
     telegramGroupLink: "",
     whatsappGroupLink: "",
+    clientCount: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -144,6 +145,8 @@ export default function Register() {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
+    if (!formData.clientCount) newErrors.clientCount = "Tell us roughly how many clients you have";
+
     if (!agreeToTerms) {
       newErrors.terms = "You must agree to the Terms & Conditions";
     }
@@ -173,6 +176,7 @@ export default function Register() {
             tiktokLink: formData.tiktokLink.trim(),
             telegramGroupLink: formData.telegramGroupLink.trim() || null,
             whatsappGroupLink: formData.whatsappGroupLink.trim() || null,
+            clientCount: formData.clientCount,
           },
         },
       });
@@ -213,7 +217,9 @@ export default function Register() {
               fields expecting to be trading five minutes later. */}
           <p className="mt-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             Every signup is reviewed by hand. You won't be able to sign in until
-            we approve your account — the social links below are what we review.
+            we approve your account. Use your real, active social links: they are
+            what we review, and real links get approved faster. We need to know
+            who is running robots on NovaHost and using the portal's tools.
           </p>
         </div>
 
@@ -301,6 +307,24 @@ export default function Register() {
                 error={errors.whatsappGroupLink}
                 onChange={set("whatsappGroupLink")}
               />
+            </div>
+          </Section>
+
+          <Section title="Your business">
+            <div className="space-y-1.5">
+              <Label htmlFor="clientCount">How many clients do you have right now?</Label>
+              <select
+                id="clientCount"
+                value={formData.clientCount}
+                onChange={(e) => set("clientCount")(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">Choose one</option>
+                {["0", "1-10", "11-50", "51-200", "200+"].map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+              {errors.clientCount && <p className="text-xs text-destructive">{errors.clientCount}</p>}
             </div>
           </Section>
 

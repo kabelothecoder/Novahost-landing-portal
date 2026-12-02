@@ -21,6 +21,7 @@ import WebBuilder from "@/pages/WebBuilder";
 import Commission from "@/pages/Commission";
 import Agreement from "@/pages/Agreement";
 import Feedback from "@/pages/Feedback";
+import Business from "@/pages/Business";
 import ManageEA from "@/pages/ManageEA";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -142,6 +143,7 @@ function AppRoutes() {
         <Route path="affiliate/agreement" element={<Agreement />} />
         <Route path="builder" element={<WebBuilder />} />
         <Route path="feedback" element={<Feedback />} />
+        <Route path="business" element={<Business />} />
         <Route path="dashboard/ea/:id/manage" element={<ManageEA />} />
         <Route path="dispatcher/licenses" element={<LicenseManagement />} />
       </Route>
