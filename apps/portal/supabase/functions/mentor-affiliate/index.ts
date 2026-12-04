@@ -36,7 +36,10 @@ type Action =
   | "agreement.save"
   | "agreement.document-url"
   | "website.save"
-  | "withdraw.request";
+  | "withdraw.request"
+  | "reviews"
+  | "review.reply"
+  | "review.report";
 
 interface Body {
   action?: Action;
@@ -46,6 +49,9 @@ interface Body {
   website?: Record<string, unknown>;
   /** Whether this save is the final submission or just a draft. */
   submit?: boolean;
+  reviewId?: string;
+  reply?: string;
+  reason?: string;
 }
 
 const str = (v: unknown, max = 500): string | null => {
@@ -425,6 +431,54 @@ Deno.serve(async (req: Request) => {
         "[mentor-affiliate] " + user.id + (submit ? " requested" : " saved a draft of") + " a website",
       );
       return json({ success: true, status: payload.status });
+    }
+
+    // ---- reviews of the mentor's own robot page ----------------------------
+    // Scoped to user.id's website: a mentor can only ever see, reply to or
+    // report reviews of their own page. No delete, no hide.
+    if (action === "reviews" || action === "review.reply" || action === "review.report") {
+      const { data: site } = await svc
+        .from("mentor_websites").select("id").eq("mentor_id", user.id).maybeSingle();
+      if (!site) return json({ success: true, reviews: [] });
+
+      if (action !== "reviews") {
+        const id = String(body.reviewId ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Which review?" }, 400);
+        const patch =
+          action === "review.reply"
+            ? { mentor_reply: str(body.reply, 1000), mentor_reply_at: new Date().toISOString() }
+            : { reported: true, report_reason: str(body.reason, 500) ?? "Reported by mentor" };
+        const { data: upd, error } = await svc
+          .from("robot_reviews")
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq("id", id)
+          .eq("website_id", site.id)
+          .select("id");
+        if (error) throw error;
+        if (!upd?.length) return json({ success: false, error: "Review not found." }, 404);
+        return json({ success: true });
+      }
+
+      const { data: rows, error } = await svc
+        .from("robot_reviews")
+        .select("id, rating, body, display_name, status, mentor_reply, reported, created_at")
+        .eq("website_id", site.id)
+        .neq("status", "hidden")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({
+        success: true,
+        reviews: (rows ?? []).map((r) => ({
+          id: r.id,
+          rating: r.rating,
+          text: r.body,
+          name: r.display_name,
+          status: r.status,
+          reply: r.mentor_reply,
+          reported: r.reported,
+          createdAt: r.created_at,
+        })),
+      });
     }
 
     // ---- withdraw.request -------------------------------------------------

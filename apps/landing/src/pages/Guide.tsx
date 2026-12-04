@@ -1,10 +1,11 @@
+import { EmailLink } from "@/components/EmailLink";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { GuideShot } from "@/components/GuideShots";
-import { APP_PRICE_ZAR, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD, SUPPORT_EMAIL } from "@/lib/site";
+import { APP_PRICE_ZAR, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD } from "@/lib/site";
 
 /**
  * How to use the app, step by step. Written for an iPhone owner who has never
@@ -28,7 +29,7 @@ const SECTIONS: Section[] = [
     intro: "Have these three things ready. Setup takes about ten minutes.",
     steps: [
       "An iPhone with Safari (iOS 16.4 or newer if you want trade notifications).",
-      "A licence key from your robot provider (your mentor). It looks like XXXX-XXXX-XXXX. Without it the app has no robot to run.",
+      "A licence key from your robot provider. It looks like XXXX-XXXX-XXXX. Without it the app has no robot to run.",
       "Your MetaTrader 4 or 5 login from your broker: the server name, your account number and your trading (master) password.",
     ],
   },
@@ -60,7 +61,7 @@ const SECTIONS: Section[] = [
     id: "key",
     title: "3. Unlock with your licence key",
     steps: [
-      "On the Unlock screen, type your licence key exactly as your mentor gave it, or paste it.",
+      "On the Unlock screen, type your licence key exactly as your robot provider gave it, or paste it.",
       "Tap Unlock. The app checks the key and binds it to this phone.",
       "If you were sent a claim code instead of a key, enter the claim code. It works the same way.",
     ],
@@ -261,10 +262,10 @@ export default function Guide() {
           <section className="rounded-3xl bg-surface p-10 text-center">
             <p className="text-[24px] font-semibold tracking-tight">Still stuck?</p>
             <p className="mt-2 text-[16px] text-ink-3">
-              Open Support in the app, or email{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-violet hover:underline">
-                {SUPPORT_EMAIL}
-              </a>
+              Open Support in the app, or{" "}
+              <EmailLink subject="NovaHost support" className="text-violet hover:underline">
+                email us
+              </EmailLink>
               .
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">

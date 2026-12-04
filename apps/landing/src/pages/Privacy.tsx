@@ -1,3 +1,4 @@
+import { EmailLink } from "@/components/EmailLink";
 import LegalLayout, { COMPANY } from "@/components/LegalLayout";
 
 export default function Privacy() {
@@ -172,8 +173,7 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        To exercise any of these, email{" "}
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. We may need to verify your identity
+        To exercise any of these, <EmailLink subject="Privacy request">email us</EmailLink>. We may need to verify your identity
         first.
       </p>
 
@@ -196,7 +196,7 @@ export default function Privacy() {
       <h2>12. Contact</h2>
       <p>
         Information officer / privacy queries:{" "}
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. Postal / physical address:{" "}
+        <EmailLink subject="Privacy query">email us</EmailLink>. Postal / physical address:{" "}
         {COMPANY.address}.
       </p>
     </LegalLayout>

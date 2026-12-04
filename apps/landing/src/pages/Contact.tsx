@@ -1,3 +1,4 @@
+import { EmailLink } from "@/components/EmailLink";
 import LegalLayout, { COMPANY } from "@/components/LegalLayout";
 
 export default function Contact() {
@@ -13,7 +14,7 @@ export default function Contact() {
     >
       <h2>Support</h2>
       <p>
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        <EmailLink>Email support</EmailLink>
       </p>
       <p>To help us resolve things on the first reply, please include:</p>
       <ul>
@@ -75,7 +76,7 @@ export default function Contact() {
         <br />
         {COMPANY.address}
         <br />
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        <EmailLink>Email support</EmailLink>
       </p>
     </LegalLayout>
   );

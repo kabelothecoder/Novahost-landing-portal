@@ -1,8 +1,10 @@
+import { EmailLink } from "@/components/EmailLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { IOS_APP_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { RobotReviews } from "@/components/RobotReviews";
+import { IOS_APP_URL } from "@/lib/site";
 import {
   getPayDetails,
   getRobotPage,
@@ -195,14 +197,16 @@ export default function RobotPage() {
       <main className="mx-auto max-w-4xl space-y-16 px-5 pb-24">
         {look.order.map((s) => sections[s])}
 
+        <RobotReviews slug={page.slug} accent={accent} />
+
         <section className="border-t border-hairline pt-8 text-xs leading-6 text-ink-4">
           <p>
             Payment for this robot goes directly to {page.mentor}. NovaHost is not a party to this sale and cannot refund it.
             NovaHost provides the app that hosts the robot. Trading leveraged products carries a high risk of loss.
           </p>
-          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Report robot page: " + page.slug)}`} className="mt-2 inline-block underline">
+          <EmailLink subject={"Report robot page: " + page.slug} className="mt-2 inline-block underline">
             Report this page
-          </a>
+          </EmailLink>
         </section>
       </main>
     </Shell>

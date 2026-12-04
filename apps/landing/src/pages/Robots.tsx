@@ -40,15 +40,15 @@ export default function Robots() {
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan">Marketplace</p>
         <h1 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">Find a robot</h1>
         <p className="mt-3 max-w-2xl text-ink-2">
-          Robots from NovaHost mentors. You buy the robot from the mentor directly, then run it from
-          your phone with the NovaHost app. Results are reported by the mentor.
+          Robots you can run on NovaHost. You buy the robot from its provider directly, then run it from
+          your phone with the NovaHost app. Results are reported by the provider.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search robot, mentor or symbol (e.g. XAUUSD)"
+            placeholder="Search robot, provider or symbol (e.g. XAUUSD)"
             aria-label="Search robots"
             className="w-full rounded-full border border-edge bg-card px-5 py-3 text-sm outline-none placeholder:text-ink-4 focus:border-cyan"
           />
@@ -109,7 +109,7 @@ export default function Robots() {
                   </div>
                   <div className="mt-5 flex items-center justify-between">
                     <span className="font-display text-lg" style={{ color: accent }}>
-                      {zar(r.priceZar) ?? "Ask mentor"}
+                      {zar(r.priceZar) ?? "Ask provider"}
                     </span>
                     <span className="text-sm text-ink-3 group-hover:text-ink">View robot →</span>
                   </div>

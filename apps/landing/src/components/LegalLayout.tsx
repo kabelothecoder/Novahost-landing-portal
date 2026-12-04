@@ -26,8 +26,6 @@ export const COMPANY = {
   /** Physical address — required for e-commerce under ECT Act s43. City +
    *  province is the minimum. */
   address: "South Africa", // TODO: confirm street / city / province
-  /** Monitored support inbox. */
-  email: "kabelomzwakhe@gmail.com",
   /** Governing law. */
   jurisdiction: "the Republic of South Africa",
 } as const;
