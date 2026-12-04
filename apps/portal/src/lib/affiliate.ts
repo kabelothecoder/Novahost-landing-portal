@@ -106,6 +106,7 @@ export interface AffiliateWebsite {
   tagline: string | null;
   about: string | null;
   accentColor: string | null;
+  template: string | null;
   brokerLinks: LinkItem[];
   groupLinks: LinkItem[];
   results: LinkItem[];

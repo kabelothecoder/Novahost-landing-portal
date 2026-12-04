@@ -52,11 +52,11 @@ export default function LegalLayout({
 }) {
   return (
     <div
-      className="min-h-screen overflow-x-hidden bg-[#07070E] text-[#F2F4F8] antialiased"
+      className="min-h-screen overflow-x-hidden bg-ground text-ink antialiased"
       style={{ fontFamily: "'Figtree', ui-sans-serif, system-ui, sans-serif" }}
     >
       {/* ─── Top bar ─── */}
-      <header className="border-b border-[#14171E] px-6 py-5">
+      <header className="border-b border-hairline px-6 py-5">
         <div className="mx-auto flex max-w-[860px] items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 select-none">
             <img
@@ -76,7 +76,7 @@ export default function LegalLayout({
           </Link>
           <Link
             to="/"
-            className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#8B92A3] transition-colors hover:text-white"
+            className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 transition-colors hover:text-ink"
           >
             <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
             Back to site
@@ -117,10 +117,10 @@ export default function LegalLayout({
               [&_h2]:font-[family-name:'Bricolage_Grotesque',sans-serif]
               [&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-[15.5px] [&_h3]:font-semibold [&_h3]:text-[#E7EAF1]
               [&_p]:mt-4
-              [&_ul]:mt-4 [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:marker:text-[#3F4658]
-              [&_a]:text-[#22C9E8] [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-[#5FD8F0]
+              [&_ul]:mt-4 [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:marker:text-ink-5
+              [&_a]:text-violet [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-ink
               [&_strong]:font-semibold [&_strong]:text-[#D3D8E2]
-              [&_code]:rounded [&_code]:bg-white/[0.06] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px]
+              [&_code]:rounded [&_code]:bg-surface [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px]
               [&_code]:font-[family-name:'JetBrains_Mono',monospace]
             "
           >
@@ -128,7 +128,7 @@ export default function LegalLayout({
           </div>
 
           {/* ─── Cross-links ─── */}
-          <nav className="mt-16 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#14171E] pt-8">
+          <nav className="mt-16 flex flex-wrap gap-x-6 gap-y-2 border-t border-hairline pt-8">
             {LEGAL_LINKS.map(([label, href]) => (
               <Link
                 key={href}

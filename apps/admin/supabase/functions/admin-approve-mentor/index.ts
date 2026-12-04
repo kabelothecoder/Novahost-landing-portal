@@ -68,6 +68,8 @@ type MentorRow = {
   tiktok: string | null
   telegram: string | null
   whatsapp: string | null
+  // Self-reported at signup: how many paying clients they have today.
+  clientCount: string | null
 }
 
 // The Safe Browsing flag on novahost-portal.com (see project memory) has
@@ -279,6 +281,7 @@ Deno.serve(async (req: Request) => {
           tiktok: str('tiktokLink'),
           telegram: str('telegramGroupLink'),
           whatsapp: str('whatsappGroupLink'),
+          clientCount: str('clientCount'),
         }
       })
 

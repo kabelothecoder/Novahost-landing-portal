@@ -64,6 +64,15 @@ import { cn } from "@/lib/utils";
  * a Stripe logo and a dollar price on a product that has never taken either.
  */
 
+const TEMPLATES = [
+  { id: "minimal", name: "Minimal", hint: "Clean, one big message" },
+  { id: "bold", name: "Bold", hint: "Big type, price up top" },
+  { id: "luxury", name: "Luxury", hint: "Black and gold, serif" },
+  { id: "data", name: "Data", hint: "Results first" },
+  { id: "story", name: "Story", hint: "Your journey, long-form" },
+  { id: "community", name: "Community", hint: "Group and student wins first" },
+];
+
 const RESULT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -80,6 +89,8 @@ interface FormState {
   tagline: string;
   about: string;
   priceZar: string;
+  template: string;
+  accentColor: string;
   payoutMethod: string;
   payoutDetail: string;
   brokerLinks: LinkItem[];
@@ -94,6 +105,8 @@ const EMPTY: FormState = {
   tagline: "",
   about: "",
   priceZar: "",
+  template: "minimal",
+  accentColor: "#22C9E8",
   payoutMethod: "",
   payoutDetail: "",
   brokerLinks: [],
@@ -245,6 +258,8 @@ export default function WebBuilder() {
         tagline: w?.tagline ?? "",
         about: w?.about ?? "",
         priceZar: w?.priceZar != null ? String(w.priceZar) : "",
+        template: w?.template ?? "minimal",
+        accentColor: w?.accentColor ?? "#22C9E8",
         payoutMethod: w?.payoutMethod ?? "",
         payoutDetail: w?.payoutDetail ?? "",
         brokerLinks: w?.brokerLinks ?? [],
@@ -327,6 +342,8 @@ export default function WebBuilder() {
           tagline: form.tagline,
           about: form.about,
           priceZar: form.priceZar ? Number(form.priceZar) : null,
+          template: form.template,
+          accentColor: form.accentColor,
           payoutMethod: form.payoutMethod || null,
           payoutDetail: form.payoutDetail,
           brokerLinks: form.brokerLinks,
@@ -455,16 +472,16 @@ export default function WebBuilder() {
                 : `${statusCopy.label}.`}
             </strong>{" "}
             {status === "draft"
-              ? `You have sold ${count(earned)} qualifying keys. Fill this in and we will build it.`
+              ? `You have sold ${count(earned)} qualifying keys. Fill this in and send it for approval. Once approved it goes live at novahost-ea.app/r/your-address and in the robot marketplace.`
               : status === "live"
                 ? "Your page is live."
                 : status === "rejected"
                   ? website?.reviewNote || "We need a few changes before we can build it."
                   : "We have everything we need and are working on it."}
           </span>
-          {website?.liveUrl && (
+          {status === "live" && (website?.liveUrl || website?.subdomain) && (
             <Button asChild size="sm" variant="outline" className="gap-1.5">
-              <a href={website.liveUrl} target="_blank" rel="noopener noreferrer">
+              <a href={website?.liveUrl || `https://novahost-ea.app/r/${website?.subdomain}`} target="_blank" rel="noopener noreferrer">
                 Open it
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -522,6 +539,44 @@ export default function WebBuilder() {
             <p className="text-[11.5px] text-muted-foreground">
               Lowercase letters, numbers and hyphens.
             </p>
+          </div>
+
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label className="text-[12.5px]">Page style</Label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {TEMPLATES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  disabled={locked}
+                  onClick={() => set("template", t.id)}
+                  className={cn(
+                    "rounded-lg border p-3 text-left transition-colors disabled:opacity-60",
+                    form.template === t.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
+                  )}
+                >
+                  <span className="block text-[13px] font-medium">{t.name}</span>
+                  <span className="block text-[11.5px] text-muted-foreground">{t.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="accent" className="text-[12.5px]">
+              Accent colour
+            </Label>
+            <div className="flex items-center gap-2">
+              <input
+                id="accent"
+                type="color"
+                value={form.accentColor}
+                disabled={locked}
+                onChange={(e) => set("accentColor", e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-border bg-transparent"
+              />
+              <span className="font-mono text-[12px] text-muted-foreground">{form.accentColor}</span>
+            </div>
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">

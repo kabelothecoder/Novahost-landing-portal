@@ -7,20 +7,20 @@
     scroll-behavior: smooth;
   }
 
-  /* One theme. The site is always dark, so the ground is painted here rather
-     than left to the browser to guess from prefers-color-scheme. */
+  /* One theme: white. Painted here so the browser never guesses from
+     prefers-color-scheme. */
   body {
     @apply bg-ground text-ink antialiased;
     font-family: theme("fontFamily.sans");
   }
 
   ::selection {
-    background: #22c9e8;
-    color: #07070e;
+    background: #ede9fe;
+    color: #1d1d1f;
   }
 
   :focus-visible {
-    outline: 2px solid #22c9e8;
+    outline: 2px solid #7c3aed;
     outline-offset: 3px;
     border-radius: 4px;
   }

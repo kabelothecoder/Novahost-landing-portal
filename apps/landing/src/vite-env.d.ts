@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_APK_URL?: string;
   /** Origin of the installable iOS web app. */
   readonly VITE_IOS_APP_URL?: string;
+  readonly VITE_ROBOT_PAGES_URL?: string;
 }
 
 interface ImportMeta {

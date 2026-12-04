@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  The five public routes, and all of them.
+  The public routes, and all of them.
 
   robots.txt has pointed at this file since the site was built, but the file did
   not exist — and because vercel.json rewrites every unmatched path to
@@ -40,5 +40,23 @@
     <loc>https://novahost-ea.app/contact</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/features</loc>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/pricing</loc>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/guide</loc>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/robots</loc>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/mentors</loc>
+  </url>
+  <url>
+    <loc>https://novahost-ea.app/faq</loc>
   </url>
 </urlset>

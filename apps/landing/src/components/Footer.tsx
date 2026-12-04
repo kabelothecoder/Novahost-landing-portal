@@ -18,7 +18,7 @@ const LEGAL = [
  */
 export function Footer() {
   return (
-    <footer className="border-t border-hairline px-6 py-12">
+    <footer className="border-t border-hairline bg-surface px-6 py-12">
       <div className="mx-auto max-w-[1140px]">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-[34ch]">
@@ -31,7 +31,7 @@ export function Footer() {
 
           <div className="flex flex-wrap gap-x-14 gap-y-8">
             <nav className="flex flex-col gap-3">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4E5568]">
+              <p className="text-[12px] font-semibold text-ink">
                 Product
               </p>
               {NAV.map(([, label, href]) => (
@@ -46,7 +46,7 @@ export function Footer() {
             </nav>
 
             <nav className="flex flex-col gap-3">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4E5568]">
+              <p className="text-[12px] font-semibold text-ink">
                 Legal
               </p>
               {LEGAL.map(([label, to]) => (

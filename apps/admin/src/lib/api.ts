@@ -594,6 +594,7 @@ export const api = {
         tiktok: string | null;
         telegram: string | null;
         whatsapp: string | null;
+        clientCount: string | null;
       }>;
     }>("admin-approve-mentor", { action: "list" }),
 
