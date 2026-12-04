@@ -5,12 +5,12 @@ import { IOS_APP_URL } from "@/lib/site";
 
 /** [number, label, href]. The number is kept for the footer's shape only. */
 export const NAV = [
-  ["01", "Robots", "/robots"],
-  ["02", "How it works", "/#how-it-works"],
-  ["03", "The app", "/#the-app"],
-  ["04", "Pricing", "/#pricing"],
-  ["05", "Guide", "/guide"],
-  ["06", "FAQ", "/#faq"],
+  ["01", "Features", "/features"],
+  ["02", "Robots", "/robots"],
+  ["03", "Pricing", "/pricing"],
+  ["04", "Guide", "/guide"],
+  ["05", "Mentors", "/mentors"],
+  ["06", "FAQ", "/faq"],
 ] as const;
 
 /**

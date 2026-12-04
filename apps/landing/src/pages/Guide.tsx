@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { GuideShot } from "@/components/GuideShots";
 import { APP_PRICE_ZAR, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD, SUPPORT_EMAIL } from "@/lib/site";
 
 /**
@@ -181,6 +182,9 @@ const SECTIONS: Section[] = [
   },
 ];
 
+/** Sections with no picture take the full card width. */
+const NO_SHOT = new Set(["before", "renew", "trouble"]);
+
 export default function Guide() {
   useEffect(() => {
     document.title = "How to use NovaHost · Setup guide";
@@ -213,7 +217,8 @@ export default function Guide() {
 
         <div className="space-y-6">
           {SECTIONS.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-20 rounded-3xl border border-hairline p-8 sm:p-10">
+            <section key={s.id} id={s.id} className={`scroll-mt-20 grid items-start gap-10 rounded-3xl border border-hairline p-8 sm:p-10 ${NO_SHOT.has(s.id) ? "" : "md:grid-cols-[1fr_230px]"}`}>
+              <div>
               <h2 className="text-[26px] font-semibold tracking-tight">{s.title}</h2>
               {s.intro && <p className="mt-3 text-[16px] leading-relaxed text-ink-3">{s.intro}</p>}
               {s.steps && (
@@ -244,6 +249,12 @@ export default function Guide() {
                   ))}
                 </div>
               )}
+              </div>
+              {!NO_SHOT.has(s.id) && (
+                <div className="md:sticky md:top-24">
+                  <GuideShot id={s.id} />
+                </div>
+              )}
             </section>
           ))}
 
@@ -260,7 +271,7 @@ export default function Guide() {
               <a href={IOS_APP_URL} className="rounded-full bg-violet px-6 py-3 text-[15px] font-medium text-white hover:opacity-90">
                 Get the app
               </a>
-              <Link to="/#faq" className="inline-flex items-center gap-1 text-[15px] text-violet hover:underline">
+              <Link to="/faq" className="inline-flex items-center gap-1 text-[15px] text-violet hover:underline">
                 Read the FAQ <ChevronRight size={16} />
               </Link>
             </div>

@@ -7,6 +7,10 @@ import Refunds from "@/pages/Refunds";
 import Contact from "@/pages/Contact";
 import Robots from "@/pages/Robots";
 import Guide from "@/pages/Guide";
+import Features from "@/pages/Features";
+import PricingPage from "@/pages/PricingPage";
+import FaqPage from "@/pages/FaqPage";
+import Mentors from "@/pages/Mentors";
 import RobotPage from "@/pages/RobotPage";
 
 /**
@@ -45,6 +49,10 @@ export default function App() {
         <Route path="/refunds" element={<Refunds />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/guide" element={<Guide />} />
+        <Route path="/features" element={<Features />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/faq" element={<FaqPage />} />
+        <Route path="/mentors" element={<Mentors />} />
         <Route path="/robots" element={<Robots />} />
         <Route path="/r/:slug" element={<RobotPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

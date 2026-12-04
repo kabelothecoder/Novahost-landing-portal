@@ -93,7 +93,7 @@ export default function RobotPage() {
       <section key="results">
         <div className="flex flex-wrap items-center gap-3">
           <H2>Results</H2>
-          <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-300">Mentor-reported</span>
+          <span className="rounded-full border border-amber-500/40 px-3 py-1 text-xs text-amber-700">Mentor-reported</span>
         </div>
         <div className={`mt-6 grid gap-4 ${t === "data" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {page.results.map((r, i) => (
@@ -176,7 +176,7 @@ export default function RobotPage() {
         className={`px-5 pb-16 pt-32 ${look.hero}`}
         style={{
           background: page.robot?.avatar
-            ? `linear-gradient(to bottom, #07070Ecc, #07070E), url(${page.robot.avatar}) center/cover`
+            ? `linear-gradient(to bottom, #FFFFFFd9, #FFFFFF), url(${page.robot.avatar}) center/cover`
             : `radial-gradient(ellipse at top, ${accent}33, transparent 60%)`,
         }}
       >
@@ -211,7 +211,7 @@ export default function RobotPage() {
 
 function Shell({ children, luxury }: { children: ReactNode; luxury?: boolean }) {
   return (
-    <div className={`min-h-screen ${luxury ? "bg-black" : ""}`}>
+    <div className={`min-h-screen ${luxury ? "bg-[#FBFAF7]" : ""}`}>
       <Header />
       {children}
       <Footer />
@@ -244,7 +244,7 @@ function BuyBox({ slug, accent }: { slug: string; accent: string }) {
           setErr(null);
           getPayDetails(slug).then(setPay).catch((e) => setErr(e.message)).finally(() => setBusy(false));
         }}
-        className="rounded-full px-7 py-3 font-semibold text-ground disabled:opacity-60"
+        className="rounded-full px-7 py-3 font-semibold text-white disabled:opacity-60"
         style={{ background: accent }}
       >
         {busy ? "Loading…" : "Buy this robot"}
