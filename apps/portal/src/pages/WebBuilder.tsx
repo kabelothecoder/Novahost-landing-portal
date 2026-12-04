@@ -96,6 +96,7 @@ interface FormState {
   brokerLinks: LinkItem[];
   groupLinks: LinkItem[];
   results: LinkItem[];
+  prices: Array<{ label: string; zar: string }>;
 }
 
 const EMPTY: FormState = {
@@ -112,6 +113,7 @@ const EMPTY: FormState = {
   brokerLinks: [],
   groupLinks: [],
   results: [],
+  prices: [{ label: "", zar: "" }],
 };
 
 const PERKS = [
@@ -265,13 +267,21 @@ export default function WebBuilder() {
         brokerLinks: w?.brokerLinks ?? [],
         groupLinks: w?.groupLinks ?? [],
         results: w?.results ?? [],
+        prices: w?.prices?.length
+          ? w.prices.map((p) => ({ label: p.label, zar: String(p.zar) }))
+          : [{ label: "", zar: w?.priceZar != null ? String(w.priceZar) : "" }],
       });
     } catch (e) {
+      // Dev-only /dev/builder preview with no session: show an unlocked, empty builder.
+      if (import.meta.env.DEV && !user) {
+        setSummary({ programme: { websiteThreshold: 0 }, scoreboard: { qualifyingKeys: 0 }, website: null } as never);
+        return;
+      }
       setLoadError(e instanceof Error ? e.message : "We could not load your website request.");
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user]);
 
   useEffect(() => {
     void load();
@@ -341,7 +351,14 @@ export default function WebBuilder() {
           headline: form.headline,
           tagline: form.tagline,
           about: form.about,
-          priceZar: form.priceZar ? Number(form.priceZar) : null,
+          // priceZar stays the lowest version price so existing readers keep working.
+          priceZar: (() => {
+            const z = form.prices.map((p) => Number(p.zar)).filter((n) => n > 0);
+            return z.length ? Math.min(...z) : null;
+          })(),
+          prices: form.prices
+            .filter((p) => Number(p.zar) > 0)
+            .map((p) => ({ label: p.label.trim() || "Robot", zar: Number(p.zar) })),
           template: form.template,
           accentColor: form.accentColor,
           payoutMethod: form.payoutMethod || null,
@@ -754,16 +771,16 @@ export default function WebBuilder() {
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="text-[12.5px]">
-              Checkout on your page runs through NovaHost's payment account, because the licence key
-              has to be issued by the platform that owns it and the buyer is a NovaHost customer.
-              Your share is settled to you on your normal commission schedule — tell us below where
-              to send it.
+              Buyers pay you directly for your robot. NovaHost does not take payment for robot sales
+              and takes no cut of them; NovaHost only sells the app subscription. Add your own bank
+              details or a payment link (PayGate, PayFast, Yoco, PayPal). Buyers see them only after
+              they tap Buy.
             </AlertDescription>
           </Alert>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-[12.5px]">Settle my share by</Label>
+              <Label className="text-[12.5px]">Buyers pay me by</Label>
               <Select
                 value={form.payoutMethod}
                 onValueChange={(v) => set("payoutMethod", v)}
@@ -773,10 +790,8 @@ export default function WebBuilder() {
                   <SelectValue placeholder="Choose" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="bank">
-                    The bank account on my agreement
-                  </SelectItem>
-                  <SelectItem value="other_bank">A different bank account</SelectItem>
+                  <SelectItem value="eft">EFT to my bank account</SelectItem>
+                  <SelectItem value="link">My payment link (PayGate, PayFast, Yoco, PayPal)</SelectItem>
                   <SelectItem value="crypto">Crypto (USDT)</SelectItem>
                 </SelectContent>
               </Select>
@@ -789,11 +804,11 @@ export default function WebBuilder() {
               <Input
                 id="payoutDetail"
                 value={form.payoutDetail}
-                disabled={locked || form.payoutMethod === "bank"}
+                disabled={locked}
                 onChange={(e) => set("payoutDetail", e.target.value)}
                 placeholder={
-                  form.payoutMethod === "bank"
-                    ? "We already have these"
+                  form.payoutMethod === "link"
+                    ? "https://paygate.co.za/your-link"
                     : form.payoutMethod === "crypto"
                       ? "Wallet address and network"
                       : "Bank, account holder, number, branch code"
@@ -802,20 +817,57 @@ export default function WebBuilder() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="priceZar" className="text-[12.5px]">
-                Price you want shown (ZAR)
-              </Label>
-              <Input
-                id="priceZar"
-                value={form.priceZar}
-                disabled={locked}
-                inputMode="decimal"
-                onChange={(e) => set("priceZar", e.target.value.replace(/[^0-9.]/g, ""))}
-                placeholder="950"
-              />
+              <Label className="text-[12.5px]">Versions and prices (ZAR)</Label>
+              {form.prices.map((p, i) => (
+                <div key={i} className="flex gap-2">
+                  <Input
+                    aria-label={`Version ${i + 1} name`}
+                    value={p.label}
+                    disabled={locked}
+                    onChange={(e) =>
+                      set("prices", form.prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
+                    }
+                    placeholder={i === 0 ? "iOS version" : "Android version"}
+                  />
+                  <Input
+                    aria-label={`Version ${i + 1} price`}
+                    className="w-32"
+                    value={p.zar}
+                    disabled={locked}
+                    inputMode="decimal"
+                    onChange={(e) =>
+                      set(
+                        "prices",
+                        form.prices.map((x, j) => (j === i ? { ...x, zar: e.target.value.replace(/[^0-9.]/g, "") } : x)),
+                      )
+                    }
+                    placeholder="950"
+                  />
+                  {form.prices.length > 1 && !locked && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-label={`Remove version ${i + 1}`}
+                      onClick={() => set("prices", form.prices.filter((_, j) => j !== i))}
+                    >
+                      ×
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {!locked && form.prices.length < 6 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => set("prices", [...form.prices, { label: "", zar: "" }])}
+                >
+                  Add a version
+                </Button>
+              )}
               <p className="text-[11.5px] text-muted-foreground">
-                What NovaHost charges is set by NovaHost. This is a request, and we will tell you if
-                it cannot be honoured.
+                Sell different versions at different prices, for example an iOS version and an Android
+                version. Buyers see each one on your page.
               </p>
             </div>
           </div>

@@ -123,6 +123,8 @@ function AppRoutes() {
       <Route path="/update-password" element={
         <UpdatePassword />
       } />
+      {/* Dev-only preview without sign-in; import.meta.env.DEV is false in production builds. */}
+      {import.meta.env.DEV && <Route path="/dev/builder" element={<WebBuilder />} />}
       <Route path="/" element={
         <ProtectedRoute>
           <DashboardLayout />
