@@ -18,7 +18,7 @@ import { fetchAffiliateSummary, rand, type AffiliateSummary } from "@/lib/affili
 
 // The new tables are not in the generated types yet.
 const db = novaHost as unknown as SupabaseClient;
-type Row = Record<string, string | number | null> & { id: string };
+type Row = Record<string, string | number | null> & { id: string; scores?: Record<string, number> };
 
 type Field = { key: string; label: string; type?: string; options?: string[] };
 
@@ -42,7 +42,7 @@ function useTable(table: string, order: string) {
     if (error) toast({ title: "Not deleted", description: error.message, variant: "destructive" });
     else await load();
   };
-  const update = async (id: string, patch: Record<string, string>) => {
+  const update = async (id: string, patch: Record<string, unknown>) => {
     const { error } = await db.from(table).update(patch).eq("id", id);
     if (error) toast({ title: "Not updated", description: error.message, variant: "destructive" });
     else await load();
@@ -194,6 +194,30 @@ const CHALLENGE_TEMPLATES: Record<string, { name: string; days: number; goal: st
   "First-trade week": { name: "First-trade week", days: 7, goal: "Every student places their first trade", rules: "Install, connect broker, first trade within 7 days." },
 };
 
+/** Mentor-entered scores, highest first. Saved when a score box loses focus. */
+function Leaderboard({ row, onSave }: { row: Row; onSave: (scores: Record<string, number>) => void }) {
+  const names = String(row.participants).split(",").map((n) => n.trim()).filter(Boolean);
+  const saved = row.scores ?? {};
+  const [scores, setScores] = useState<Record<string, number>>(saved);
+  const ranked = [...names].sort((a, b) => (saved[b] ?? 0) - (saved[a] ?? 0));
+  return (
+    <details className="mt-1">
+      <summary className="cursor-pointer text-muted-foreground">Leaderboard · {names.length} participants</summary>
+      <ol className="mt-2 space-y-1">
+        {ranked.map((n, i) => (
+          <li key={n} className="flex items-center gap-2">
+            <span className="tabular w-6 text-right text-muted-foreground">{i + 1}.</span>
+            <span className="flex-1 truncate">{n}</span>
+            <Input type="number" className="h-8 w-24" value={scores[n] ?? 0} aria-label={`Score for ${n}`}
+              onChange={(e) => setScores({ ...scores, [n]: Number(e.target.value) })}
+              onBlur={() => { if ((saved[n] ?? 0) !== (scores[n] ?? 0)) onSave(scores); }} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 function Community() {
   const ch = useTable("mentor_challenges", "starts_on");
   const [preset, setPreset] = useState<Record<string, string>>();
@@ -231,7 +255,7 @@ function Community() {
               </select>
             </div>
             {r.goal && <p className="text-muted-foreground">Goal: {r.goal}</p>}
-            {r.participants && <p className="text-muted-foreground">{String(r.participants).split(",").filter(Boolean).length} participants</p>}
+            {r.participants && <Leaderboard row={r} onSave={(scores) => ch.update(r.id, { scores })} />}
           </div>
         )} />
       </CardContent>
