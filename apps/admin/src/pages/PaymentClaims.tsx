@@ -23,12 +23,12 @@ import {
 type Row = Awaited<ReturnType<typeof api.paymentClaimsList>>["rows"][number];
 
 const PRODUCT_LABEL: Record<Row["product"], string> = {
-  APP: "App access · $37 · 60 days",
+  APP: "App access · R349 ($20.10) · 30 days",
   SCANS: "Scan pack · $11 · 15 scans",
 };
 
 const APPROVE_LABEL: Record<Row["product"], string> = {
-  APP: "Approve · give 60 days",
+  APP: "Approve · give 30 days",
   SCANS: "Approve · add 15 scans",
 };
 
@@ -312,7 +312,7 @@ export default function PaymentClaims() {
               onChange={(e) => setDeclineNote(e.target.value)}
               maxLength={300}
               rows={4}
-              placeholder="e.g. I could not find a $37 payment from that PayPal email. Send me your PayPal receipt."
+              placeholder="e.g. I could not find a $20.10 payment from that PayPal email. Send your PayPal receipt showing the transaction ID."
             />
           </div>
           <DialogFooter>
