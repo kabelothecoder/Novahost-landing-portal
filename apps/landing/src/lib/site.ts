@@ -71,4 +71,3 @@ export const PAYPAL_URL = BF_LIVE
 export const PAYPAL_PRICE_USD = BF_LIVE ? 18 : REGULAR_PRICE_USD;
 export const PAYPAL_DAYS = 30;
 
-export const SUPPORT_EMAIL = "kabelomzwakhe@gmail.com";

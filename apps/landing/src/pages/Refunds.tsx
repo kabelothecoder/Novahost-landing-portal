@@ -1,3 +1,4 @@
+import { EmailLink } from "@/components/EmailLink";
 import LegalLayout, { COMPANY } from "@/components/LegalLayout";
 
 /**
@@ -77,7 +78,7 @@ export default function Refunds() {
 
       <h2>5. How to request a refund</h2>
       <p>
-        Email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> with:
+        <EmailLink subject="Refund request">Email us</EmailLink> with:
       </p>
       <ul>
         <li>the email address you used to pay;</li>
@@ -93,7 +94,7 @@ export default function Refunds() {
       <h2>6. Contact</h2>
       <p>
         {COMPANY.name} &mdash; {COMPANY.legalName}, {COMPANY.address}.{" "}
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+        <EmailLink>Email us</EmailLink>.
       </p>
     </LegalLayout>
   );

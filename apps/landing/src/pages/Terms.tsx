@@ -1,3 +1,4 @@
+import { EmailLink } from "@/components/EmailLink";
 import LegalLayout, { COMPANY } from "@/components/LegalLayout";
 
 export default function Terms() {
@@ -183,7 +184,7 @@ export default function Terms() {
 
       <h2>15. Contact</h2>
       <p>
-        Questions about these terms: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, or see
+        Questions about these terms: <EmailLink subject="Terms question">email us</EmailLink>, or see
         the <a href="/contact">Contact</a> page.
       </p>
     </LegalLayout>
