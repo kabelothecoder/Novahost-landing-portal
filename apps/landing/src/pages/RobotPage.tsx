@@ -39,7 +39,11 @@ export default function RobotPage() {
 
   useEffect(() => {
     setState("loading");
-    getRobotPage(slug)
+    // Dev-only: /r/demo?t=<template> renders sample data, no network.
+    const demo = import.meta.env.DEV && slug === "demo";
+    (demo
+      ? import("@/lib/robotDemo").then((m) => m.demoPage(new URLSearchParams(location.search).get("t")))
+      : getRobotPage(slug))
       .then((p) => {
         setPage(p);
         setState("ok");
@@ -73,6 +77,12 @@ export default function RobotPage() {
   const accent = t === "luxury" && !page.accent ? "#D4AF37" : safeAccent(page.accent);
   const name = page.robot?.name ?? page.headline ?? "Robot";
   const symbols = symbolList(page.robot?.symbols);
+  const prices = page.prices?.length
+    ? page.prices
+    : page.priceZar
+      ? [{ label: "Robot", zar: page.priceZar }]
+      : [];
+  const fromPrice = prices.length ? Math.min(...prices.map((p) => p.zar)) : null;
   const H2 = ({ children }: { children: ReactNode }) => (
     <h2 className={`${look.heading} text-2xl sm:text-3xl`}>{children}</h2>
   );
@@ -159,8 +169,22 @@ export default function RobotPage() {
     pricing: (
       <section key="pricing" className="rounded-3xl border p-6 sm:p-8" style={{ borderColor: `${accent}55`, background: `${accent}0D` }}>
         <H2>Get {name}</H2>
+        {prices.length > 1 && (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {prices.map((p, i) => (
+              <div key={i} className="rounded-2xl border border-edge bg-card p-5">
+                <p className="text-sm font-medium text-ink-2">{p.label}</p>
+                <p className="mt-1 font-display text-3xl font-bold" style={{ color: accent }}>{zar(p.zar)}</p>
+                {p.note && <p className="mt-2 text-sm text-ink-3">{p.note}</p>}
+              </div>
+            ))}
+          </div>
+        )}
         <ol className="mt-5 space-y-2 text-ink-2">
-          <li>1. Buy the robot from {page.mentor}{page.priceZar ? ` for ${zar(page.priceZar)}` : ""}.</li>
+          <li>
+            1. Buy the robot from {page.mentor}
+            {prices.length === 1 ? ` for ${zar(prices[0].zar)}` : prices.length > 1 ? " (pick your version above)" : ""}.
+          </li>
           <li>2. Install the NovaHost app and get your plan.</li>
           <li>3. Enter the licence key {page.mentor} sends you and connect your broker.</li>
         </ol>
@@ -188,8 +212,11 @@ export default function RobotPage() {
           </p>
           <h1 className={`${look.heading} mt-4 text-4xl sm:text-6xl`}>{page.headline ?? name}</h1>
           {page.tagline && <p className="mt-4 text-lg text-ink-2">{page.tagline}</p>}
-          {t === "bold" && page.priceZar && (
-            <p className="mt-6 font-display text-5xl font-extrabold" style={{ color: accent }}>{zar(page.priceZar)}</p>
+          {t === "bold" && fromPrice != null && (
+            <p className="mt-6 font-display text-5xl font-extrabold" style={{ color: accent }}>
+              {prices.length > 1 && <span className="mr-2 text-2xl">from</span>}
+              {zar(fromPrice)}
+            </p>
           )}
         </div>
       </header>
