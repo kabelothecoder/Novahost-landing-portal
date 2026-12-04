@@ -538,6 +538,7 @@ export const api = {
         id: string;
         appEmail: string;
         paypalEmail: string;
+        paypalTxnId: string | null;
         product: "APP" | "SCANS";
         status: "pending" | "approved" | "rejected";
         requestedAt: string;

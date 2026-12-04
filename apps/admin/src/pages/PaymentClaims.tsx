@@ -202,6 +202,10 @@ export default function PaymentClaims() {
                     <dd className="break-all font-mono text-[12.5px] font-medium">{r.paypalEmail}</dd>
                   </div>
                   <div>
+                    <dt className="text-muted-foreground">PayPal transaction ID</dt>
+                    <dd className="break-all font-mono text-[12.5px] font-medium">{r.paypalTxnId ?? "Not given"}</dd>
+                  </div>
+                  <div>
                     <dt className="text-muted-foreground">App access now</dt>
                     <dd>
                       {r.accessActive
