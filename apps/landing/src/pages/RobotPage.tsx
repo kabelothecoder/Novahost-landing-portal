@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { RobotReviews } from "@/components/RobotReviews";
 import { IOS_APP_URL, SUPPORT_EMAIL } from "@/lib/site";
 import {
   getPayDetails,
@@ -194,6 +195,8 @@ export default function RobotPage() {
 
       <main className="mx-auto max-w-4xl space-y-16 px-5 pb-24">
         {look.order.map((s) => sections[s])}
+
+        <RobotReviews slug={page.slug} accent={accent} />
 
         <section className="border-t border-hairline pt-8 text-xs leading-6 text-ink-4">
           <p>

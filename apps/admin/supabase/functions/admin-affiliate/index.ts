@@ -34,6 +34,8 @@ type Action =
   | "payout.create"
   | "payout.update"
   | "withdrawals"
+  | "reviews"
+  | "review.decide"
   | "websites"
   | "website.decide"
   | "settings.update";
@@ -44,6 +46,7 @@ interface Body {
   /** agreement.decide / website.decide */
   decision?: string;
   note?: string;
+  reviewId?: string;
   /** agreement.decide — overrides the programme default for this mentor */
   commissionRate?: number;
   qualifyingTarget?: number;
@@ -428,6 +431,66 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
 
       console.log("[admin-affiliate] " + (user.email ?? user.id) + " changed the programme terms");
+      return json({ success: true });
+    }
+
+    // ---- reviews ----------------------------------------------------------
+    // Robot-page reviews: pending ones need a decision, reported ones need a
+    // second look. Approved/hidden are listed too so a decision can be undone.
+    if (action === "reviews") {
+      const { data: rows, error } = await svc
+        .from("robot_reviews")
+        .select("id, website_id, rating, body, display_name, status, mentor_reply, reported, report_reason, created_at")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      const siteIds = [...new Set((rows ?? []).map((r) => r.website_id as string))];
+      const { data: sites } = siteIds.length
+        ? await svc.from("mentor_websites").select("id, subdomain, headline, mentor_id").in("id", siteIds)
+        : { data: [] };
+      const siteBy = new Map((sites ?? []).map((w) => [w.id as string, w]));
+      const names = await nameMentors((sites ?? []).map((w) => w.mentor_id as string));
+      return json({
+        success: true,
+        reviews: (rows ?? []).map((r) => {
+          const w = siteBy.get(r.website_id as string);
+          return {
+            id: r.id,
+            slug: w?.subdomain ?? null,
+            page: w?.headline ?? w?.subdomain ?? "Robot page",
+            mentorName: w ? names.get(w.mentor_id as string)?.name ?? "Mentor" : "Mentor",
+            rating: r.rating,
+            text: r.body,
+            name: r.display_name,
+            status: r.status,
+            reply: r.mentor_reply,
+            reported: r.reported,
+            reportReason: r.report_reason,
+            createdAt: r.created_at,
+          };
+        }),
+      });
+    }
+
+    if (action === "review.decide") {
+      const id = body.reviewId;
+      const decision = body.decision;
+      if (!isUuid(id)) return json({ success: false, error: "Which review?" }, 400);
+      if (!["approved", "hidden", "pending"].includes(String(decision))) {
+        return json({ success: false, error: "Unknown decision." }, 400);
+      }
+      const { error } = await svc
+        .from("robot_reviews")
+        .update({
+          status: decision,
+          reported: false,
+          decided_at: new Date().toISOString(),
+          decided_by: user.id,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", id);
+      if (error) throw error;
+      console.log("[admin-affiliate] " + (user.email ?? user.id) + " set review " + id + " " + decision);
       return json({ success: true });
     }
 

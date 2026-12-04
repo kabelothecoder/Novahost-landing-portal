@@ -307,6 +307,21 @@ export interface WebsiteRow {
   threshold: number;
 }
 
+export interface ReviewRow {
+  id: string;
+  slug: string | null;
+  page: string;
+  mentorName: string;
+  rating: number;
+  text: string;
+  name: string;
+  status: "pending" | "approved" | "hidden";
+  reply: string | null;
+  reported: boolean;
+  reportReason: string | null;
+  createdAt: string;
+}
+
 export interface WithdrawalRow {
   payoutId: string;
   mentorId: string;
@@ -748,6 +763,11 @@ export const api = {
       reference,
       note,
     }),
+
+  reviewsList: () => call<{ reviews: ReviewRow[] }>("admin-affiliate", { action: "reviews" }),
+
+  reviewDecide: (reviewId: string, decision: "approved" | "hidden" | "pending") =>
+    call<{ success: true }>("admin-affiliate", { action: "review.decide", reviewId, decision }),
 
   withdrawalsList: () =>
     call<{ withdrawals: WithdrawalRow[] }>("admin-affiliate", { action: "withdrawals" }),

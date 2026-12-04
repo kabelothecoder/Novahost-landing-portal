@@ -68,3 +68,26 @@ export function safeAccent(v: string | null | undefined): string {
 
 export const zar = (n: number | null) =>
   n == null ? null : "R" + Number(n).toLocaleString("en-ZA", { maximumFractionDigits: 0 });
+
+export interface RobotReview {
+  rating: number;
+  text: string;
+  name: string;
+  reply: string | null;
+  replyAt: string | null;
+  createdAt: string;
+}
+
+export const getReviews = (slug: string) =>
+  call<{ average: number | null; count: number; reviews: RobotReview[] }>({ action: "reviews", slug });
+
+/** Submit a review. Errors carry the function's own sentence (e.g. the subscriber check). */
+export async function submitReview(input: { slug: string; licenseKey: string; rating: number; text: string; name: string }) {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "review", ...input }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(data.error || "We could not send your review. Please try again.");
+}

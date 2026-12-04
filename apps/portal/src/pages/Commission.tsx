@@ -29,6 +29,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScoreRing } from "@/components/ScoreRing";
 import { MoneyMoments } from "@/components/MoneyMoments";
+import { RobotReviewsCard } from "@/components/RobotReviewsCard";
 import {
   AGREEMENT_COPY,
   count,
@@ -684,6 +685,8 @@ export default function Commission() {
           </Tabs>
         </CardContent>
       </Card>
+
+      <RobotReviewsCard />
 
       <p className="px-1 pb-2 text-[12px] leading-relaxed text-muted-foreground">
         A key counts as a qualifying sale once the student has paid for app access
