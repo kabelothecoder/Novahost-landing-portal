@@ -374,7 +374,25 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
 
       console.log("[admin-affiliate] " + (user.email ?? user.id) + " marked payout " + id + " " + status);
-      return json({ success: true });
+
+      // A mentor who pressed Withdraw hears back when it is paid or cancelled.
+      // Never fails the update: the money side is already recorded.
+      let emailed = false;
+      if (status === "paid" || status === "cancelled") {
+        const { data: po } = await svc
+          .from("mentor_payouts")
+          .select("mentor_id, amount, currency, reference, note, requested_at")
+          .eq("id", id)
+          .maybeSingle();
+        if (po?.requested_at) {
+          const { data: u } = await svc.auth.admin.getUserById(po.mentor_id as string);
+          const to = u?.user?.email;
+          if (to) {
+            emailed = await sendWithdrawalEmail(to, status, num(po.amount), String(po.currency ?? "ZAR"), po.reference as string | null, po.note as string | null);
+          }
+        }
+      }
+      return json({ success: true, emailed });
     }
 
     // ---- website.decide ---------------------------------------------------
@@ -845,3 +863,53 @@ Deno.serve(async (req: Request) => {
     );
   }
 });
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+/** Tells a mentor their withdrawal was paid or cancelled. Returns whether it went out. */
+async function sendWithdrawalEmail(
+  to: string,
+  status: "paid" | "cancelled",
+  amount: number,
+  currency: string,
+  reference: string | null,
+  note: string | null,
+): Promise<boolean> {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("RESEND_FROM");
+  if (!apiKey || !from) {
+    console.warn("[admin-affiliate] Resend is not configured -- withdrawal email not sent");
+    return false;
+  }
+  const amt = new Intl.NumberFormat("en-ZA", { style: "currency", currency: currency || "ZAR" }).format(amount);
+  const paid = status === "paid";
+  const subject = paid ? `Your NovaHost withdrawal of ${amt} has been paid` : "Your NovaHost withdrawal was cancelled";
+  const body = paid
+    ? `<p>We have paid your withdrawal of <strong>${esc(amt)}</strong> by EFT to the bank account on your mentor agreement.</p>
+<p>Bank reference: <strong>${esc(reference ?? "-")}</strong></p>
+<p>EFTs usually clear within 1 to 2 business days. You can see this payout under Commission in your mentor portal.</p>`
+    : `<p>Your withdrawal request of <strong>${esc(amt)}</strong> was cancelled. The amount is back in your available balance.</p>
+${note ? `<p>Reason: ${esc(note)}</p>` : ""}
+<p>You can request it again from Commission in your mentor portal. Reply to this email if anything looks wrong.</p>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject,
+        html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.6;color:#1D1D1F;max-width:520px">${body}<p style="color:#86868B;font-size:13px">NovaHost</p></div>`,
+      }),
+    });
+    if (!res.ok) {
+      console.error("[admin-affiliate] Resend rejected the withdrawal email", await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[admin-affiliate] Failed to send withdrawal email", err);
+    return false;
+  }
+}
