@@ -29,6 +29,8 @@ export interface RobotPageData extends RobotCard {
   groupLinks: Array<{ platform?: string; label?: string; url?: string }>;
   testimonials: Array<{ name?: string; handle?: string; quote?: string }>;
   results: Array<{ caption: string; postedOn: string | null; url: string }>;
+  /** Several versions at different prices (e.g. iOS / Android). Empty: fall back to priceZar. */
+  prices?: Array<{ label: string; zar: number; note?: string }>;
 }
 
 export interface PayDetails {

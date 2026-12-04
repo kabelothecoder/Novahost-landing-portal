@@ -35,6 +35,10 @@ import {
 } from "@/components/ui/table";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+/** shortcut: PayPal sales are USD; shown in rand at the fixed rate the R349 = $20.10 link implies, not PayPal's actual conversion. */
+const ZAR_PER_USD = 349 / 20.1;
+const zar = (n: number) => `R${Math.round(n).toLocaleString("en-ZA")}`;
+const rand = (usdAmount: number) => zar(usdAmount * ZAR_PER_USD);
 
 export default function Overview() {
   const { data, error, loading, reload } = useAsync(() => api.overview(), []);
@@ -49,7 +53,7 @@ export default function Overview() {
   const chartData =
     pp?.series.map((s) => ({
       month: monthLabel(s.month),
-      gross: Math.round(s.gross),
+      gross: Math.round(s.gross * ZAR_PER_USD),
       refunds: 0,
     })) ?? [];
 
@@ -67,10 +71,10 @@ export default function Overview() {
 
       {/* ── Money: PayPal is the live checkout; approved claims are its only record ── */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat loading={loading} label="PayPal revenue" value={usd(pp?.grossTotal ?? 0)} hint="Approved claims, USD" icon={Banknote} tone="good" />
+        <Stat loading={loading} label="PayPal revenue" value={rand(pp?.grossTotal ?? 0)} hint={`${usd(pp?.grossTotal ?? 0)} at R${ZAR_PER_USD.toFixed(2)}/$`} icon={Banknote} tone="good" />
         <Stat loading={loading} label="PayPal sales" value={String(pp?.paidCount ?? 0)} hint="Approved claims" />
-        <Stat loading={loading} label="This month" value={usd(ppMonth?.gross ?? 0)} hint={`${ppMonth?.count ?? 0} sales`} />
-        <Stat loading={loading} label="Average sale" value={usd(pp && pp.paidCount ? pp.grossTotal / pp.paidCount : 0)} />
+        <Stat loading={loading} label="This month" value={rand(ppMonth?.gross ?? 0)} hint={`${ppMonth?.count ?? 0} sales · ${usd(ppMonth?.gross ?? 0)}`} />
+        <Stat loading={loading} label="Average sale" value={rand(pp && pp.paidCount ? pp.grossTotal / pp.paidCount : 0)} />
       </div>
 
       {/* Anything that would quietly distort the numbers above says so here
@@ -103,7 +107,7 @@ export default function Overview() {
       {/* ── Revenue by month ── */}
       <Panel
         title="Revenue by month"
-        description="Approved PayPal sales, in US dollars."
+        description="Approved PayPal sales, in rand (converted from USD)."
       >
         {loading ? (
           <TableSkeleton rows={4} cols={1} />
@@ -130,7 +134,7 @@ export default function Overview() {
                   width={60}
                   className="text-[11px]"
                   stroke="currentColor"
-                  tickFormatter={(v: number) => `$${v}`}
+                  tickFormatter={(v: number) => zar(v)}
                 />
                 <Tooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
@@ -141,7 +145,7 @@ export default function Overview() {
                     fontSize: 12,
                     color: "hsl(var(--popover-foreground))",
                   }}
-                  formatter={(v: number, name: string) => [usd(v), name]}
+                  formatter={(v: number, name: string) => [zar(v), name]}
                 />
                 <Bar dataKey="gross" name="Gross" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 {chartData.some((d) => d.refunds > 0) && (
