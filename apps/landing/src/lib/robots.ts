@@ -93,3 +93,16 @@ export async function submitReview(input: { slug: string; licenseKey: string; ra
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(data.error || "We could not send your review. Please try again.");
 }
+
+export type ReportReason = "fake_results" | "scam" | "impersonation" | "offensive" | "other";
+
+/** Flag a robot page into the admin queue. */
+export async function reportPage(input: { slug: string; reason: ReportReason; text: string; contact: string }) {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "report", ...input }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(data.error || "We could not send your report. Please try again.");
+}

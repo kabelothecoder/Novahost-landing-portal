@@ -307,6 +307,19 @@ export interface WebsiteRow {
   threshold: number;
 }
 
+export interface PageReportRow {
+  id: string;
+  slug: string | null;
+  page: string;
+  pageStatus: string | null;
+  mentorName: string;
+  reason: "fake_results" | "scam" | "impersonation" | "offensive" | "other";
+  detail: string | null;
+  contact: string | null;
+  status: "open" | "dismissed" | "actioned";
+  createdAt: string;
+}
+
 export interface ReviewRow {
   id: string;
   slug: string | null;
@@ -769,6 +782,11 @@ export const api = {
 
   reviewDecide: (reviewId: string, decision: "approved" | "hidden" | "pending") =>
     call<{ success: true }>("admin-affiliate", { action: "review.decide", reviewId, decision }),
+
+  reportsList: () => call<{ reports: PageReportRow[] }>("admin-affiliate", { action: "reports" }),
+
+  reportDecide: (reportId: string, decision: "open" | "dismissed" | "actioned") =>
+    call<{ success: true }>("admin-affiliate", { action: "report.decide", reportId, decision }),
 
   withdrawalsList: () =>
     call<{ withdrawals: WithdrawalRow[] }>("admin-affiliate", { action: "withdrawals" }),

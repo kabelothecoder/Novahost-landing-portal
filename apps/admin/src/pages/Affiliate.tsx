@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import PageReportsQueue from "@/components/PageReportsQueue";
 import ReviewsQueue from "@/components/ReviewsQueue";
 
 /**
@@ -414,7 +415,7 @@ export default function Affiliate() {
               <Badge className="ml-1 h-5 px-1.5 text-[11px]">{totals!.withdrawalsPending}</Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="reviews">Reviews</TabsTrigger>
+          <TabsTrigger value="reviews">Reviews &amp; reports</TabsTrigger>
           <TabsTrigger value="mentors">Mentors</TabsTrigger>
           <TabsTrigger value="robots">Robots</TabsTrigger>
           <TabsTrigger value="terms" className="gap-1.5">
@@ -428,7 +429,10 @@ export default function Affiliate() {
         </TabsContent>
 
         <TabsContent value="reviews" className="mt-4">
-          <ReviewsQueue />
+          <div className="space-y-4">
+            <PageReportsQueue />
+            <ReviewsQueue />
+          </div>
         </TabsContent>
 
         {/* ---- Mentors ------------------------------------------------------ */}

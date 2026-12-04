@@ -36,6 +36,8 @@ type Action =
   | "withdrawals"
   | "reviews"
   | "review.decide"
+  | "reports"
+  | "report.decide"
   | "websites"
   | "website.decide"
   | "settings.update";
@@ -47,6 +49,7 @@ interface Body {
   decision?: string;
   note?: string;
   reviewId?: string;
+  reportId?: string;
   /** agreement.decide — overrides the programme default for this mentor */
   commissionRate?: number;
   qualifyingTarget?: number;
@@ -509,6 +512,59 @@ Deno.serve(async (req: Request) => {
         .eq("id", id);
       if (error) throw error;
       console.log("[admin-affiliate] " + (user.email ?? user.id) + " set review " + id + " " + decision);
+      return json({ success: true });
+    }
+
+    // ---- page reports -----------------------------------------------------
+    // "Report this page" on a public robot page. Open ones first; decided
+    // ones stay listed so a decision can be seen later. Unpublishing is done
+    // on the Websites tab; this only records the decision.
+    if (action === "reports") {
+      const { data: rows, error } = await svc
+        .from("robot_page_reports")
+        .select("id, website_id, reason, detail, contact, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      const siteIds = [...new Set((rows ?? []).map((r) => r.website_id as string))];
+      const { data: sites } = siteIds.length
+        ? await svc.from("mentor_websites").select("id, subdomain, headline, mentor_id, status").in("id", siteIds)
+        : { data: [] };
+      const siteBy = new Map((sites ?? []).map((w) => [w.id as string, w]));
+      const names = await nameMentors((sites ?? []).map((w) => w.mentor_id as string));
+      return json({
+        success: true,
+        reports: (rows ?? []).map((r) => {
+          const w = siteBy.get(r.website_id as string);
+          return {
+            id: r.id,
+            slug: w?.subdomain ?? null,
+            page: w?.headline ?? w?.subdomain ?? "Robot page",
+            pageStatus: w?.status ?? null,
+            mentorName: w ? names.get(w.mentor_id as string)?.name ?? "Mentor" : "Mentor",
+            reason: r.reason,
+            detail: r.detail,
+            contact: r.contact,
+            status: r.status,
+            createdAt: r.created_at,
+          };
+        }),
+      });
+    }
+
+    if (action === "report.decide") {
+      const id = body.reportId;
+      const decision = body.decision;
+      if (!isUuid(id)) return json({ success: false, error: "Which report?" }, 400);
+      if (!["open", "dismissed", "actioned"].includes(String(decision))) {
+        return json({ success: false, error: "Unknown decision." }, 400);
+      }
+      const { error } = await svc
+        .from("robot_page_reports")
+        .update({ status: decision, decided_at: new Date().toISOString(), decided_by: user.id })
+        .eq("id", id);
+      if (error) throw error;
+      console.log("[admin-affiliate] " + (user.email ?? user.id) + " set page report " + id + " " + decision);
       return json({ success: true });
     }
 

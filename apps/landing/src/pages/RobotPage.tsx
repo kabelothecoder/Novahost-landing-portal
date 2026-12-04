@@ -1,4 +1,4 @@
-import { EmailLink } from "@/components/EmailLink";
+import { ReportPage } from "@/components/ReportPage";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Header } from "@/components/Header";
@@ -231,9 +231,7 @@ export default function RobotPage() {
             Payment for this robot goes directly to {page.mentor}. NovaHost is not a party to this sale and cannot refund it.
             NovaHost provides the app that hosts the robot. Trading leveraged products carries a high risk of loss.
           </p>
-          <EmailLink subject={"Report robot page: " + page.slug} className="mt-2 inline-block underline">
-            Report this page
-          </EmailLink>
+          <ReportPage slug={page.slug} />
         </section>
       </main>
     </Shell>
