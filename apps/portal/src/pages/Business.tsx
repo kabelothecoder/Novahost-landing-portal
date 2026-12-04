@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
+import { ScoreRing } from "@/components/ScoreRing";
 import { PLAYBOOK } from "@/lib/playbook";
 import { fetchAffiliateSummary, rand, type AffiliateSummary } from "@/lib/affiliate";
 
@@ -103,6 +104,72 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const CHANNELS = ["tiktok", "meta", "google", "influencer", "other"];
+
+/** Monthly budget per channel vs this month's spend, and a new-client target ring. */
+function Goals({ spendBy, newSubs }: { spendBy: Record<string, number>; newSubs: number | null }) {
+  const [budgets, setBudgets] = useState<Record<string, string>>({});
+  const [target, setTarget] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    db.from("mentor_business_goals").select("budgets, sales_target").maybeSingle().then(({ data, error }) => {
+      if (error) { toast({ title: "Could not load goals", description: error.message, variant: "destructive" }); return; }
+      if (!data) return;
+      setBudgets(Object.fromEntries(Object.entries(data.budgets ?? {}).map(([k, v]) => [k, String(v)])));
+      setTarget(data.sales_target == null ? "" : String(data.sales_target));
+    });
+  }, []);
+  const save = async () => {
+    setSaving(true);
+    const clean = Object.fromEntries(Object.entries(budgets).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)]));
+    const { data: { user } } = await novaHost.auth.getUser();
+    const { error } = await db.from("mentor_business_goals").upsert({
+      mentor_id: user?.id, budgets: clean, sales_target: target === "" ? null : Number(target), updated_at: new Date().toISOString(),
+    });
+    setSaving(false);
+    toast(error ? { title: "Not saved", description: error.message, variant: "destructive" } : { title: "Goals saved" });
+  };
+  const goal = Number(target) || 0;
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">Monthly budgets and target</CardTitle></CardHeader>
+      <CardContent className="grid gap-6 md:grid-cols-[1fr_auto]">
+        <div className="space-y-3">
+          {CHANNELS.map((c) => {
+            const budget = Number(budgets[c]) || 0;
+            const spent = spendBy[c] ?? 0;
+            const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+            return (
+              <div key={c} className="space-y-1 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="w-24 capitalize">{c}</span>
+                  <Input type="number" min={0} className="h-8 w-28" placeholder="Budget R" aria-label={`${c} monthly budget`}
+                    value={budgets[c] ?? ""} onChange={(e) => setBudgets({ ...budgets, [c]: e.target.value })} />
+                  <span className="tabular text-muted-foreground">{rand(spent)}{budget > 0 ? ` of ${rand(budget)}` : " spent"}</span>
+                </div>
+                {budget > 0 && (
+                  <div className="ml-[6.75rem] h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className={spent > budget ? "h-full bg-destructive" : "h-full bg-primary"} style={{ width: `${pct}%` }} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <div className="flex items-center gap-3 pt-2 text-sm">
+            <span className="w-24">Client target</span>
+            <Input type="number" min={0} className="h-8 w-28" placeholder="e.g. 20" aria-label="Monthly new paying clients target"
+              value={target} onChange={(e) => setTarget(e.target.value)} />
+            <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save goals"}</Button>
+          </div>
+        </div>
+        {goal > 0 && newSubs != null && (
+          <ScoreRing value={newSubs} target={goal} label="new paying clients" caption="this month" />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function Sales() {
   const spend = useTable("mentor_ad_spend", "spent_on");
   const [summary, setSummary] = useState<AffiliateSummary | null>(null);
@@ -125,6 +192,12 @@ function Sales() {
         <Stat label="Cost per client (CAC)" value={cac} hint="Spend ÷ new paying clients" />
         <Stat label="Return on ad spend" value={roas} hint="Commission earned ÷ spend" />
       </div>
+      <Goals
+        newSubs={summary ? newSubs : null}
+        spendBy={spend.rows
+          .filter((r) => String(r.spent_on).startsWith(monthStart))
+          .reduce<Record<string, number>>((m, r) => ({ ...m, [String(r.channel)]: (m[String(r.channel)] ?? 0) + Number(r.amount) }), {})}
+      />
       <Card>
         <CardHeader><CardTitle className="text-base">Log ad spend</CardTitle></CardHeader>
         <CardContent className="space-y-4">
