@@ -9,7 +9,6 @@ const EXPLORE = [
   ["/features", "Features", "Everything the app does, and why there's no VPS."],
   ["/pricing", "Pricing", "One price, everything included. No subscription."],
   ["/guide", "Setup guide", "Install to first trade, with pictures."],
-  ["/mentors", "For mentors", "Host your robot and sell it from your own page."],
 ] as const;
 
 /** Home: the short version. Detail lives on the inner pages. */
@@ -23,7 +22,7 @@ export default function Home() {
       <RobotGrid />
 
       <section className="px-6 pb-28">
-        <div className="mx-auto grid max-w-[1080px] gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-[1080px] gap-5 sm:grid-cols-3">
           {EXPLORE.map(([to, title, body], i) => (
             <Reveal key={to} index={i}>
               <Link

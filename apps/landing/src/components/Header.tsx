@@ -9,8 +9,7 @@ export const NAV = [
   ["02", "Robots", "/robots"],
   ["03", "Pricing", "/pricing"],
   ["04", "Guide", "/guide"],
-  ["05", "Mentors", "/mentors"],
-  ["06", "FAQ", "/faq"],
+  ["05", "FAQ", "/faq"],
 ] as const;
 
 /**
