@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ROBOT_VOICES } from "@/lib/voices";
+import { ROBOT_VOICES, DEFAULT_ROBOT_VOICE } from "@/lib/voices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -81,6 +81,25 @@ export default function ManageEA() {
   const [imageUrl, setImageUrl] = useState("");
   const [accentColor, setAccentColor] = useState("#3b82f6");
   const [voiceId, setVoiceId] = useState("");
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const voiceAudio = useRef<HTMLAudioElement | null>(null);
+
+  // Fish serves each public voice's sample as a short-lived signed URL, so it is fetched on click.
+  const playVoice = async () => {
+    voiceAudio.current?.pause();
+    setVoiceBusy(true);
+    try {
+      const res = await fetch(`https://api.fish.audio/model/${voiceId || DEFAULT_ROBOT_VOICE}`);
+      const url = (await res.json())?.samples?.[0]?.audio;
+      if (!url) throw new Error("This voice has no sample.");
+      voiceAudio.current = new Audio(url);
+      await voiceAudio.current.play();
+    } catch (err: any) {
+      toast({ title: "Could not play sample", description: err.message, variant: "destructive" });
+    } finally {
+      setVoiceBusy(false);
+    }
+  };
   const [isActive, setIsActive] = useState(true);
 
   // Original state for dirty checking
@@ -677,11 +696,9 @@ export default function ManageEA() {
               <div className="space-y-2 pt-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="ea-voice" className="text-sm font-semibold text-white">Robot Voice</Label>
-                  {voiceId && (
-                    <a href={`https://fish.audio/m/${voiceId}`} target="_blank" rel="noreferrer" className="text-[10px] text-muted-foreground underline">
-                      Listen to a sample
-                    </a>
-                  )}
+                  <button type="button" onClick={playVoice} disabled={voiceBusy} className="text-xs text-white underline disabled:opacity-50">
+                    {voiceBusy ? "Loading…" : "▶ Play sample"}
+                  </button>
                 </div>
                 <select
                   id="ea-voice"
