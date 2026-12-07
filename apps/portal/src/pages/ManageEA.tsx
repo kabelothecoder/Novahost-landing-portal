@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ROBOT_VOICES } from "@/lib/voices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,6 +80,7 @@ export default function ManageEA() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [accentColor, setAccentColor] = useState("#3b82f6");
+  const [voiceId, setVoiceId] = useState("");
   const [isActive, setIsActive] = useState(true);
 
   // Original state for dirty checking
@@ -127,6 +129,7 @@ export default function ManageEA() {
       setDescription(data.description || "");
       setImageUrl(data.avatar_url || "");
       setAccentColor(data.accent_color || "#3b82f6");
+      setVoiceId(data.voice_id || "");
       setVideoUrl(data.background_video_url || "");
       
       const loaded = {
@@ -212,6 +215,7 @@ export default function ManageEA() {
           description: description.trim(),
           avatar_url: imageUrl.trim(),
           accent_color: accentColor,
+          voice_id: voiceId || null,
           background_video_url: videoUrl || null,
         })
         .eq("id", id)
@@ -667,6 +671,30 @@ export default function ManageEA() {
                     })}
                   </div>
                 </div>
+              </div>
+
+              {/* Robot voice: what users hear when this robot speaks */}
+              <div className="space-y-2 pt-2">
+                <div className="flex justify-between items-center">
+                  <Label htmlFor="ea-voice" className="text-sm font-semibold text-white">Robot Voice</Label>
+                  {voiceId && (
+                    <a href={`https://fish.audio/m/${voiceId}`} target="_blank" rel="noreferrer" className="text-[10px] text-muted-foreground underline">
+                      Listen to a sample
+                    </a>
+                  )}
+                </div>
+                <select
+                  id="ea-voice"
+                  value={voiceId}
+                  onChange={(e) => setVoiceId(e.target.value)}
+                  className="w-full h-10 rounded-md bg-white/5 border border-white/10 text-white text-sm px-3"
+                >
+                  <option value="" className="bg-neutral-900">Default NovaHost robot voice</option>
+                  {ROBOT_VOICES.map((v) => (
+                    <option key={v.id} value={v.id} className="bg-neutral-900">{v.name} · {v.desc}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-muted-foreground">Every user of this robot hears this voice.</p>
               </div>
 
               {/* Custom TTS Announcement */}
