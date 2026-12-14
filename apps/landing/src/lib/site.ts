@@ -49,7 +49,7 @@ export const PRICES = {
  * callback, so access is switched on by hand once the payment is seen. Same
  * `||` rule as above: an unset or blank override falls through to the default.
  */
-// 2026-12-14: US$30 (about R520) for 30 days, the same link the iOS app uses.
+// 2026-12-14: US$30 (about R520) for 45 days, the same link the iOS app uses.
 const REGULAR_PAYPAL_URL =
   import.meta.env.VITE_PAYPAL_PAY_URL || "https://www.paypal.com/ncp/payment/WLPUNY3FLK4Y4";
 export const REGULAR_PRICE_USD = 30;
@@ -73,5 +73,5 @@ export const PAYPAL_URL = BF_LIVE
 
 /** What that link charges: US dollars, once off, for this many days of access. */
 export const PAYPAL_PRICE_USD = BF_LIVE ? 18 : REGULAR_PRICE_USD;
-export const PAYPAL_DAYS = 30;
+export const PAYPAL_DAYS = BF_LIVE ? 30 : 45;
 
