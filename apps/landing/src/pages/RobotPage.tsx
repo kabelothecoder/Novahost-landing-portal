@@ -257,8 +257,23 @@ function BuyBox({ slug, accent }: { slug: string; accent: string }) {
   if (pay) {
     return (
       <div className="mt-6 rounded-2xl border border-edge bg-card p-5">
-        <p className="text-sm text-ink-3">Pay {pay.mentor} directly{pay.method ? ` by ${pay.method}` : ""}:</p>
-        <p className="mt-2 whitespace-pre-line font-mono text-sm">{pay.detail || "Contact the mentor for payment details."}</p>
+        <p className="text-sm text-ink-3">
+          Pay {pay.mentor} directly
+          {pay.method === "eft" ? " by EFT" : pay.method === "crypto" ? " in crypto (USDT)" : ""}:
+        </p>
+        {pay.method === "link" && pay.detail && /^https:\/\//i.test(pay.detail) ? (
+          <a
+            href={pay.detail}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="mt-3 inline-block rounded-full px-6 py-2.5 font-semibold text-white"
+            style={{ background: accent }}
+          >
+            Pay {pay.mentor}
+          </a>
+        ) : (
+          <p className="mt-2 whitespace-pre-line font-mono text-sm">{pay.detail || "Contact the mentor for payment details."}</p>
+        )}
         <p className="mt-3 text-xs text-ink-4">Payment goes directly to {pay.mentor}. NovaHost is not a party to this sale.</p>
       </div>
     );

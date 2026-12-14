@@ -30,7 +30,7 @@ import { listRobots, safeAccent, symbolList, type RobotCard, zar } from "@/lib/r
  */
 
 const PRICE_LINE = `R${APP_PRICE_ZAR} / ${PAYPAL_DAYS} days`;
-const USD_LINE = `about US$${PAYPAL_PRICE_USD.toFixed(2)}`;
+const USD_LINE = `US$${PAYPAL_PRICE_USD}`;
 
 const COMPARISON = [
   ["Somewhere to run it", "A PC left on, or a rented VPS", "Nothing. We run it for you"],

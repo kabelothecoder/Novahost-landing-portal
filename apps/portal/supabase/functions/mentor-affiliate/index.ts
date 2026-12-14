@@ -382,7 +382,16 @@ Deno.serve(async (req: Request) => {
         results: links(w.results, ["caption", "path", "posted_on"]),
         testimonials: links(w.testimonials, ["name", "handle", "quote"]),
         price_zar: num(w.priceZar) > 0 ? num(w.priceZar) : null,
-        payout_method: str(w.payoutMethod, 60),
+        // Versions at different prices (e.g. iOS / Android). Max 6, label + positive ZAR.
+        prices: (Array.isArray(w.prices) ? w.prices : [])
+          .slice(0, 6)
+          .map((raw) => {
+            const it = (raw ?? {}) as Record<string, unknown>;
+            return { label: str(it.label, 60) ?? "Robot", zar: Math.round(num(it.zar) * 100) / 100 };
+          })
+          .filter((p) => p.zar > 0),
+        // How buyers pay the MENTOR for the robot. NovaHost takes no robot payments.
+        payout_method: ["eft", "link", "crypto"].includes(String(w.payoutMethod)) ? String(w.payoutMethod) : null,
         payout_detail: str(w.payoutDetail, 300),
         status: submit ? "requested" : "draft",
         requested_at: submit ? new Date().toISOString() : null,
@@ -394,7 +403,8 @@ Deno.serve(async (req: Request) => {
           ["a web address", payload.subdomain],
           ["a headline", payload.headline],
           ["at least one broker link", (payload.broker_links as unknown[]).length > 0 || null],
-          ["how you want to be paid", payload.payout_method],
+          ["how buyers pay you", payload.payout_method],
+          ["your bank details or payment link", payload.payout_detail],
         ];
         const missing = required.filter(([, v]) => !v).map(([label]) => label);
         if (missing.length > 0) {
@@ -411,6 +421,11 @@ Deno.serve(async (req: Request) => {
             400,
           );
         }
+      }
+
+      // A payment link is shown to buyers as a button, so it must be a real https URL.
+      if (payload.payout_method === "link" && payload.payout_detail && !/^https:\/\/[^\s]+$/i.test(String(payload.payout_detail))) {
+        return json({ success: false, error: "Your payment link must start with https://" }, 400);
       }
 
       const { error: upErr } = await svc
@@ -658,6 +673,7 @@ Deno.serve(async (req: Request) => {
             results: website.results ?? [],
             testimonials: website.testimonials ?? [],
             priceZar: website.price_zar,
+            prices: website.prices ?? [],
             payoutMethod: website.payout_method,
             payoutDetail: website.payout_detail,
             requestedAt: website.requested_at,

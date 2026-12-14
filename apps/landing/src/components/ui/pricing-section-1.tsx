@@ -5,7 +5,7 @@ import { useInView } from "framer-motion";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { VISOR } from "@/components/Brand";
-import { BF_END, BF_LIVE, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_PRICE_USD, PAYPAL_URL, REGULAR_PRICE_USD } from "@/lib/site";
+import { BF_END, BF_LIVE, IOS_APP_URL, PAYPAL_DAYS, PAYPAL_LINK_URL, PAYPAL_PRICE_USD, PAYPAL_URL, REGULAR_PRICE_USD } from "@/lib/site";
 
 /** Time left on the Black Friday deal, ticking every second. */
 function Countdown() {
@@ -201,6 +201,14 @@ export default function PricingSection() {
           </p>
           <a href={IOS_APP_URL} className="mt-4 inline-block text-[14px] font-medium text-cyan hover:underline">
             Already paid? Open the app
+          </a>
+          <a
+            href={PAYPAL_LINK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 block text-[14px] font-medium text-cyan hover:underline"
+          >
+            Link another broker account
           </a>
           <p className="mt-4 text-[13px] text-ink-4">Prices include VAT where applicable.</p>
         </TimelineContent>

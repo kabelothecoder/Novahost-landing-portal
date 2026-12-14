@@ -238,7 +238,7 @@ export default function Websites() {
               {row.priceZar != null ? `Asking ${money(row.priceZar)}` : "No price requested"}
             </p>
             <p className="text-[12.5px] text-muted-foreground">
-              Settle by {row.payoutMethod ?? "—"}
+              Buyers pay by {row.payoutMethod ?? "—"}
               {row.payoutDetail ? ` · ${row.payoutDetail}` : ""}
             </p>
           </div>

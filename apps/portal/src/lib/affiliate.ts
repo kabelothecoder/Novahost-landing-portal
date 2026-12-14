@@ -112,6 +112,7 @@ export interface AffiliateWebsite {
   results: LinkItem[];
   testimonials: LinkItem[];
   priceZar: number | null;
+  prices?: Array<{ label: string; zar: number }>;
   payoutMethod: string | null;
   payoutDetail: string | null;
   requestedAt: string | null;
