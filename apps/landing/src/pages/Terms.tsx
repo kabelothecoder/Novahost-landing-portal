@@ -47,9 +47,8 @@ export default function Terms() {
           The key binds to that device on activation.
         </li>
         <li>
-          To move your licence to a new phone, use the in-app device-move process. It carries the
-          fee shown at the time (currently the &ldquo;device move&rdquo; price) and is rate-limited
-          to discourage licence sharing.
+          There is no self-serve device move. To move your licence to a new phone, contact
+          support. We may decline or limit moves to discourage licence sharing.
         </li>
         <li>
           You may not share, resell, sublicense, or publish a licence key, or attempt to bypass
@@ -65,9 +64,10 @@ export default function Terms() {
       <h2>4. Payment</h2>
       <p>
         Payments are once-off (not a subscription) and are processed by PayPal. The price is
-        US$37 for 60&nbsp;days of access, shown to you before you pay; the amount displayed at
-        checkout is the amount charged. Access ends after those 60&nbsp;days unless you choose to
-        pay again; nothing renews automatically. We never see or store your card details. Access is
+        US$30 (about R520) for 45&nbsp;days of access, shown to you before you pay; the amount
+        displayed at checkout is the amount charged. Access ends after those 45&nbsp;days unless you
+        choose to pay again; nothing renews automatically. Each extra broker account linked to your
+        licence is a separate once-off PayPal payment at the price shown before you pay. We never see or store your card details. Access is
         not a guarantee that the service will run indefinitely (see section&nbsp;9). Refunds are
         governed by our{" "}
         <a href="/refunds">Refund Policy</a>.
