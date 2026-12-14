@@ -48,7 +48,7 @@ const SECTIONS: Section[] = [
   {
     id: "pay",
     title: "2. Choose your plan and pay",
-    intro: `App access is R${APP_PRICE_ZAR} for ${PAYPAL_DAYS} days (about US$${PAYPAL_PRICE_USD.toFixed(2)}). There is no subscription and nothing renews by itself.`,
+    intro: `App access is R${APP_PRICE_ZAR} for ${PAYPAL_DAYS} days (US$${PAYPAL_PRICE_USD}). There is no subscription and nothing renews by itself.`,
     steps: [
       "On the Plan screen, tap the app access plan.",
       "Enter the email address you want your receipt and access details sent to.",
