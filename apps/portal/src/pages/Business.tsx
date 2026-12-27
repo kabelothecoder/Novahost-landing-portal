@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
+import { ScoreRing } from "@/components/ScoreRing";
 import { PLAYBOOK } from "@/lib/playbook";
 import { fetchAffiliateSummary, rand, type AffiliateSummary } from "@/lib/affiliate";
 
@@ -18,7 +19,7 @@ import { fetchAffiliateSummary, rand, type AffiliateSummary } from "@/lib/affili
 
 // The new tables are not in the generated types yet.
 const db = novaHost as unknown as SupabaseClient;
-type Row = Record<string, string | number | null> & { id: string };
+type Row = Record<string, string | number | null> & { id: string; scores?: Record<string, number> };
 
 type Field = { key: string; label: string; type?: string; options?: string[] };
 
@@ -42,7 +43,7 @@ function useTable(table: string, order: string) {
     if (error) toast({ title: "Not deleted", description: error.message, variant: "destructive" });
     else await load();
   };
-  const update = async (id: string, patch: Record<string, string>) => {
+  const update = async (id: string, patch: Record<string, unknown>) => {
     const { error } = await db.from(table).update(patch).eq("id", id);
     if (error) toast({ title: "Not updated", description: error.message, variant: "destructive" });
     else await load();
@@ -103,6 +104,72 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const CHANNELS = ["tiktok", "meta", "google", "influencer", "other"];
+
+/** Monthly budget per channel vs this month's spend, and a new-client target ring. */
+function Goals({ spendBy, newSubs }: { spendBy: Record<string, number>; newSubs: number | null }) {
+  const [budgets, setBudgets] = useState<Record<string, string>>({});
+  const [target, setTarget] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    db.from("mentor_business_goals").select("budgets, sales_target").maybeSingle().then(({ data, error }) => {
+      if (error) { toast({ title: "Could not load goals", description: error.message, variant: "destructive" }); return; }
+      if (!data) return;
+      setBudgets(Object.fromEntries(Object.entries(data.budgets ?? {}).map(([k, v]) => [k, String(v)])));
+      setTarget(data.sales_target == null ? "" : String(data.sales_target));
+    });
+  }, []);
+  const save = async () => {
+    setSaving(true);
+    const clean = Object.fromEntries(Object.entries(budgets).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)]));
+    const { data: { user } } = await novaHost.auth.getUser();
+    const { error } = await db.from("mentor_business_goals").upsert({
+      mentor_id: user?.id, budgets: clean, sales_target: target === "" ? null : Number(target), updated_at: new Date().toISOString(),
+    });
+    setSaving(false);
+    toast(error ? { title: "Not saved", description: error.message, variant: "destructive" } : { title: "Goals saved" });
+  };
+  const goal = Number(target) || 0;
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">Monthly budgets and target</CardTitle></CardHeader>
+      <CardContent className="grid gap-6 md:grid-cols-[1fr_auto]">
+        <div className="space-y-3">
+          {CHANNELS.map((c) => {
+            const budget = Number(budgets[c]) || 0;
+            const spent = spendBy[c] ?? 0;
+            const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+            return (
+              <div key={c} className="space-y-1 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="w-24 capitalize">{c}</span>
+                  <Input type="number" min={0} className="h-8 w-28" placeholder="Budget R" aria-label={`${c} monthly budget`}
+                    value={budgets[c] ?? ""} onChange={(e) => setBudgets({ ...budgets, [c]: e.target.value })} />
+                  <span className="tabular text-muted-foreground">{rand(spent)}{budget > 0 ? ` of ${rand(budget)}` : " spent"}</span>
+                </div>
+                {budget > 0 && (
+                  <div className="ml-[6.75rem] h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className={spent > budget ? "h-full bg-destructive" : "h-full bg-primary"} style={{ width: `${pct}%` }} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <div className="flex items-center gap-3 pt-2 text-sm">
+            <span className="w-24">Client target</span>
+            <Input type="number" min={0} className="h-8 w-28" placeholder="e.g. 20" aria-label="Monthly new paying clients target"
+              value={target} onChange={(e) => setTarget(e.target.value)} />
+            <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save goals"}</Button>
+          </div>
+        </div>
+        {goal > 0 && newSubs != null && (
+          <ScoreRing value={newSubs} target={goal} label="new paying clients" caption="this month" />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function Sales() {
   const spend = useTable("mentor_ad_spend", "spent_on");
   const [summary, setSummary] = useState<AffiliateSummary | null>(null);
@@ -125,6 +192,12 @@ function Sales() {
         <Stat label="Cost per client (CAC)" value={cac} hint="Spend ÷ new paying clients" />
         <Stat label="Return on ad spend" value={roas} hint="Commission earned ÷ spend" />
       </div>
+      <Goals
+        newSubs={summary ? newSubs : null}
+        spendBy={spend.rows
+          .filter((r) => String(r.spent_on).startsWith(monthStart))
+          .reduce<Record<string, number>>((m, r) => ({ ...m, [String(r.channel)]: (m[String(r.channel)] ?? 0) + Number(r.amount) }), {})}
+      />
       <Card>
         <CardHeader><CardTitle className="text-base">Log ad spend</CardTitle></CardHeader>
         <CardContent className="space-y-4">
@@ -194,6 +267,30 @@ const CHALLENGE_TEMPLATES: Record<string, { name: string; days: number; goal: st
   "First-trade week": { name: "First-trade week", days: 7, goal: "Every student places their first trade", rules: "Install, connect broker, first trade within 7 days." },
 };
 
+/** Mentor-entered scores, highest first. Saved when a score box loses focus. */
+function Leaderboard({ row, onSave }: { row: Row; onSave: (scores: Record<string, number>) => void }) {
+  const names = String(row.participants).split(",").map((n) => n.trim()).filter(Boolean);
+  const saved = row.scores ?? {};
+  const [scores, setScores] = useState<Record<string, number>>(saved);
+  const ranked = [...names].sort((a, b) => (saved[b] ?? 0) - (saved[a] ?? 0));
+  return (
+    <details className="mt-1">
+      <summary className="cursor-pointer text-muted-foreground">Leaderboard · {names.length} participants</summary>
+      <ol className="mt-2 space-y-1">
+        {ranked.map((n, i) => (
+          <li key={n} className="flex items-center gap-2">
+            <span className="tabular w-6 text-right text-muted-foreground">{i + 1}.</span>
+            <span className="flex-1 truncate">{n}</span>
+            <Input type="number" className="h-8 w-24" value={scores[n] ?? 0} aria-label={`Score for ${n}`}
+              onChange={(e) => setScores({ ...scores, [n]: Number(e.target.value) })}
+              onBlur={() => { if ((saved[n] ?? 0) !== (scores[n] ?? 0)) onSave(scores); }} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 function Community() {
   const ch = useTable("mentor_challenges", "starts_on");
   const [preset, setPreset] = useState<Record<string, string>>();
@@ -231,7 +328,7 @@ function Community() {
               </select>
             </div>
             {r.goal && <p className="text-muted-foreground">Goal: {r.goal}</p>}
-            {r.participants && <p className="text-muted-foreground">{String(r.participants).split(",").filter(Boolean).length} participants</p>}
+            {r.participants && <Leaderboard row={r} onSave={(scores) => ch.update(r.id, { scores })} />}
           </div>
         )} />
       </CardContent>

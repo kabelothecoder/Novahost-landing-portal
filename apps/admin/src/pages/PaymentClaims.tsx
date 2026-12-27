@@ -206,6 +206,10 @@ export default function PaymentClaims() {
                     <dd className="break-all font-mono text-[12.5px] font-medium">{r.paypalEmail}</dd>
                   </div>
                   <div>
+                    <dt className="text-muted-foreground">PayPal transaction ID</dt>
+                    <dd className="break-all font-mono text-[12.5px] font-medium">{r.paypalTxnId ?? "Not given"}</dd>
+                  </div>
+                  <div>
                     <dt className="text-muted-foreground">App access now</dt>
                     <dd>
                       {r.accessActive
@@ -316,7 +320,7 @@ export default function PaymentClaims() {
               onChange={(e) => setDeclineNote(e.target.value)}
               maxLength={300}
               rows={4}
-              placeholder="e.g. I could not find a $30 payment from that PayPal email. Send me your PayPal receipt."
+              placeholder="e.g. I could not find a $30 payment from that PayPal email. Send your PayPal receipt showing the transaction ID."
             />
           </div>
           <DialogFooter>

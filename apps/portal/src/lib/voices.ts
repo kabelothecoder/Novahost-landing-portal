@@ -4,6 +4,9 @@
  * as `reference_id`. Null keeps the default NovaHost robot voice.
  * Names are ours: several Fish titles are celebrity or game clones, which were left out.
  */
+/** Must match ROBOT_VOICE in voice-turn. */
+export const DEFAULT_ROBOT_VOICE = "7a18a1851d2649108c48ec9f2c80eb2c";
+
 export const ROBOT_VOICES: { id: string; name: string; desc: string }[] = [
   { id: "c5f56a6cc2ec4fa8920cb4c5889a3fb7", name: "Atlas", desc: "Male · calm, crisp, professional" },
   { id: "536d3a5e000945adb7038665781a4aca", name: "Ethan", desc: "Male · clear, authoritative" },
