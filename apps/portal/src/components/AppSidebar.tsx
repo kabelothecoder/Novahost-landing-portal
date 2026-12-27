@@ -1,99 +1,23 @@
-import {
-  BarChart3,
-  Bot,
-  BookOpen,
-  Briefcase,
-  KeyRound,
-  LayoutDashboard,
-  LayoutTemplate,
-  MessageSquare,
-  Percent,
-  RotateCcw,
-  SlidersHorizontal,
-  Zap,
-  Shield,
-} from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { NAV, sectionOf } from "@/lib/nav";
 import { cn } from "@/lib/utils";
-
-import {
-  Sidebar,
-  SidebarContent,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, useSidebar } from "@/components/ui/sidebar";
 
 /*
- * Navigation is grouped rather than flat. The previous sidebar exposed five
- * routes; the portal has fourteen, so Key Stats, Reactivate, the hosting guide,
- * the web builder and feedback were reachable only by typing a URL.
- *
- * Profile and Settings stay in the account menu, where people look for them.
+ * Six sections instead of thirteen links; each section's pages are tabs at the
+ * top of the page (see lib/nav.ts). Profile and Settings stay in the account
+ * menu, where people look for them.
  */
-const navGroups: Array<{
-  label: string;
-  items: Array<{ title: string; url: string; icon: typeof LayoutDashboard }>;
-}> = [
-  {
-    label: "Overview",
-    items: [{ title: "Dashboard", url: "/", icon: LayoutDashboard }],
-  },
-  {
-    label: "Licensing",
-    items: [
-      { title: "Generate Key", url: "/generate", icon: KeyRound },
-      { title: "Licenses", url: "/dispatcher/licenses", icon: Shield },
-      { title: "Reactivate", url: "/reactivate", icon: RotateCcw },
-      { title: "Key Stats", url: "/stats", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "Trading",
-    items: [
-      { title: "Quick Trade", url: "/dispatcher/quick-trade", icon: Zap },
-      { title: "Normal Trade", url: "/dispatcher/normal-trade", icon: SlidersHorizontal },
-      { title: "Expert Advisors", url: "/manage", icon: Bot },
-    ],
-  },
-  {
-    // The affiliate programme reads as its own job: what the mentor earns, and
-    // the page they earn at the threshold. Web Builder moved out of Resources
-    // because it is no longer a tool you might use -- it is a reward you unlock.
-    label: "Earnings",
-    items: [
-      { title: "Commission", url: "/affiliate", icon: Percent },
-      { title: "Web Builder", url: "/builder", icon: LayoutTemplate },
-      { title: "Business Suite", url: "/business", icon: Briefcase },
-    ],
-  },
-  {
-    label: "Resources",
-    items: [
-      { title: "Hosting Guide", url: "/tutorial", icon: BookOpen },
-      { title: "Feedback", url: "/feedback", icon: MessageSquare },
-    ],
-  },
-];
-
 export function AppSidebar() {
-  const { state } = useSidebar();
-  const { pathname } = useLocation();
+  const { state, setOpenMobile } = useSidebar();
+  const current = sectionOf(useLocation().pathname);
   const isMobile = useIsMobile();
   const isCollapsed = state === "collapsed" && !isMobile;
 
-  // Approvals and comp access used to hang off the bottom of this list for
-  // admin accounts. They moved to the admin console, which is its own app on
-  // its own domain -- a mentor portal has no business rendering them at all.
-  const groups = navGroups;
-
-  // The dashboard is the only route that must match exactly; every other entry
-  // should stay lit while you are on one of its detail pages.
-  const isActive = (url: string) =>
-    url === "/" ? pathname === "/" : pathname.startsWith(url);
-
   return (
     <Sidebar
-      className="border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl"
+      className="border-sidebar-border"
       collapsible={isMobile ? "offcanvas" : "icon"}
       variant={isMobile ? "floating" : "sidebar"}
     >
@@ -101,61 +25,48 @@ export function AppSidebar() {
         {/* Brand — sized to match the header opposite it so the hairlines line up */}
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-sidebar-border",
+            "flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border",
             isCollapsed ? "justify-center px-2" : "px-4",
           )}
         >
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/novahost-mark.png"
-              alt=""
-              aria-hidden="true"
-              className="h-7 w-7 shrink-0 rounded-md object-cover"
-            />
-            {!isCollapsed && (
-              <span className="text-sm font-semibold text-sidebar-accent-foreground">
-                NovaHost
-              </span>
-            )}
-          </div>
+          <img
+            src="/novahost-mark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-8 shrink-0 rounded-md object-cover"
+          />
+          {!isCollapsed && (
+            <span className="text-[15px] font-semibold text-sidebar-accent-foreground">NovaHost</span>
+          )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-4">
-          {groups.map((group) => (
-            <div key={group.label} className="mb-5 last:mb-0">
-              {!isCollapsed && (
-                <p className="section-label px-2 pb-1.5">{group.label}</p>
-              )}
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const active = isActive(item.url);
-                  return (
-                    <li key={item.url}>
-                      <NavLink
-                        to={item.url}
-                        title={isCollapsed ? item.title : undefined}
-                        className={cn(
-                          "flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors",
-                          isCollapsed ? "justify-center px-0" : "px-2",
-                          active
-                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                            : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-                        )}
-                      >
-                        <item.icon
-                          className={cn(
-                            "h-4 w-4 shrink-0",
-                            active ? "text-primary" : "text-muted-foreground",
-                          )}
-                        />
-                        {!isCollapsed && <span className="truncate">{item.title}</span>}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-4">
+          <ul className="space-y-1">
+            {NAV.map((s) => {
+              const active = s === current;
+              return (
+                <li key={s.url}>
+                  <NavLink
+                    to={s.url}
+                    title={isCollapsed ? s.label : undefined}
+                    aria-label={isCollapsed ? s.label : undefined}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpenMobile(false)}
+                    className={cn(
+                      "flex h-11 items-center gap-3 rounded-full text-sm transition-colors md:h-10",
+                      isCollapsed ? "justify-center px-0" : "px-3.5",
+                      active
+                        ? "bg-primary/15 font-semibold text-primary"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                    )}
+                  >
+                    <s.icon className="h-[18px] w-[18px] shrink-0" />
+                    {!isCollapsed && <span className="truncate">{s.label}</span>}
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
       </SidebarContent>
     </Sidebar>

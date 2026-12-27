@@ -227,7 +227,7 @@ export default function ManageEAs() {
     <div className="space-y-8 animate-fade-in max-w-5xl mx-auto">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
           <Bot className="w-8 h-8 text-primary" /> Manage Expert Advisors
         </h1>
         <p className="text-muted-foreground">
@@ -236,7 +236,7 @@ export default function ManageEAs() {
       </div>
 
       {/* Add New EA Form */}
-      <Card className="glass-card border-white/10 relative overflow-hidden bg-black/40 shadow-xl">
+      <Card className="glass-card border-border relative overflow-hidden">
         <CardHeader className="flex flex-row items-center gap-4">
           <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
             <Plus className="w-5 h-5 text-primary-foreground" />
@@ -257,7 +257,7 @@ export default function ManageEAs() {
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="e.g. SMC Trend Rider"
-                className="bg-white/5 border-white/10 text-white"
+                className="bg-foreground/5 border-border text-foreground"
               />
             </div>
 
@@ -267,7 +267,7 @@ export default function ManageEAs() {
                 checked={formData.confirmed}
                 onCheckedChange={(checked) => setFormData(prev => ({ ...prev, confirmed: checked as boolean }))}
               />
-              <Label htmlFor="confirm-ea" className="text-xs text-white/80 cursor-pointer">
+              <Label htmlFor="confirm-ea" className="text-xs text-foreground/80 cursor-pointer">
                 I confirm that I want to add this Expert Advisor to the database system.
               </Label>
             </div>
@@ -303,18 +303,18 @@ export default function ManageEAs() {
           {/* Mobile optimized card layout (no horizontal scrolling) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
             {eas.length === 0 ? (
-              <div className="col-span-full text-center p-8 border border-dashed border-white/10 rounded-2xl">
+              <div className="col-span-full text-center p-8 border border-dashed border-border rounded-2xl">
                 <p className="text-muted-foreground text-sm">No registered Expert Advisors found.</p>
               </div>
             ) : (
               eas.map((ea) => (
                 <div 
                   key={ea.id} 
-                  className="p-5 rounded-2xl border border-white/10 bg-black/40 flex flex-col justify-between space-y-4"
+                  className="p-5 rounded-2xl border border-border bg-foreground/5 flex flex-col justify-between space-y-4"
                   style={{ borderLeft: `4px solid ${ea.color}` }}
                 >
                   <div className="space-y-1">
-                    <h3 className="text-white font-bold text-base flex items-center gap-2">
+                    <h3 className="text-foreground font-bold text-base flex items-center gap-2">
                       {ea.image ? (
                         <img src={ea.image} alt={ea.name} className="w-6 h-6 rounded-md object-cover" />
                       ) : (
@@ -325,10 +325,10 @@ export default function ManageEAs() {
                     <p className="text-xs text-muted-foreground font-mono">Code: {ea.code}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs border-t border-white/5 pt-3">
+                  <div className="grid grid-cols-2 gap-2 text-xs border-t border-border pt-3">
                     <div>
                       <span className="text-muted-foreground block">Total Users</span>
-                      <span className="font-semibold text-white">{ea.totalUsers.toLocaleString()}</span>
+                      <span className="font-semibold text-foreground">{ea.totalUsers.toLocaleString()}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground block">Active Seats</span>
@@ -340,7 +340,7 @@ export default function ManageEAs() {
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="flex-1 bg-white/5 border-white/10 text-white text-xs gap-1 hover:bg-white/10"
+                      className="flex-1 bg-foreground/5 border-border text-foreground text-xs gap-1 hover:bg-foreground/5"
                       onClick={() => navigate(`/dashboard/ea/${ea.id}/manage`)}
                     >
                       <Settings className="w-3.5 h-3.5" /> Manage EA
@@ -348,7 +348,7 @@ export default function ManageEAs() {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      className="hover:bg-destructive/10 text-rose-500 hover:text-rose-400 shrink-0"
+                      className="hover:bg-destructive/10 text-destructive hover:text-destructive shrink-0"
                       onClick={() => handleDelete(ea)}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -385,19 +385,19 @@ export default function ManageEAs() {
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
                           {ea.image ? (
-                            <img src={ea.image} alt={ea.name} className="w-8 h-8 rounded-lg object-cover border border-white/10" />
+                            <img src={ea.image} alt={ea.name} className="w-8 h-8 rounded-lg object-cover border border-border" />
                           ) : (
-                            <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center border border-white/10">
+                            <div className="w-8 h-8 rounded-lg bg-foreground/5 flex items-center justify-center border border-border">
                               <Bot className="w-4 h-4" style={{ color: ea.color }} />
                             </div>
                           )}
                           <div>
-                            <div className="text-white text-sm font-semibold">{ea.name}</div>
+                            <div className="text-foreground text-sm font-semibold">{ea.name}</div>
                             <div className="text-[10px] text-muted-foreground">ID: {ea.id}</div>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-center font-semibold text-white">
+                      <TableCell className="text-center font-semibold text-foreground">
                         {ea.totalUsers.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-center">
@@ -411,7 +411,7 @@ export default function ManageEAs() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <code className="text-xs bg-black/40 border border-white/10 px-2 py-1 rounded font-mono text-primary">
+                        <code className="text-xs bg-foreground/5 border border-border px-2 py-1 rounded font-mono text-primary">
                           {ea.code}
                         </code>
                       </TableCell>
@@ -426,7 +426,7 @@ export default function ManageEAs() {
                             className="w-8 h-8 hover:bg-accent"
                             onClick={() => navigate(`/dashboard/ea/${ea.id}/manage`)}
                           >
-                            <Edit className="w-4 h-4 text-white/80" />
+                            <Edit className="w-4 h-4 text-foreground/80" />
                           </Button>
                           <Button
                             variant="ghost"
@@ -434,7 +434,7 @@ export default function ManageEAs() {
                             className="w-8 h-8 hover:bg-destructive/10 hover:text-destructive"
                             onClick={() => handleDelete(ea)}
                           >
-                            <Trash2 className="w-4 h-4 text-rose-500" />
+                            <Trash2 className="w-4 h-4 text-destructive" />
                           </Button>
                         </div>
                       </TableCell>
@@ -449,18 +449,18 @@ export default function ManageEAs() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="glass-modal border-white/10">
+        <DialogContent className="glass-modal border-border">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-rose-500">
+            <DialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="w-5 h-5" /> Delete Expert Advisor
             </DialogTitle>
-            <DialogDescription className="text-white/70 mt-2">
+            <DialogDescription className="text-foreground/70 mt-2">
               Are you sure you want to delete <strong>"{eaToDelete?.name}"</strong>? This will permanently delete the product from the catalog. 
               All active licenses and activation seats associated with this EA ID will cascade and delete.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-3 mt-4">
-            <Button variant="outline" className="bg-white/5 border-white/10 text-white rounded-xl" onClick={() => setDeleteDialogOpen(false)}>
+            <Button variant="outline" className="bg-foreground/5 border-border text-foreground rounded-xl" onClick={() => setDeleteDialogOpen(false)}>
               Cancel
             </Button>
             <Button variant="destructive" className="rounded-xl shadow-lg shadow-rose-500/20" onClick={confirmDelete}>

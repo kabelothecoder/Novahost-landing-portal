@@ -84,12 +84,10 @@ export default {
 				}
 			},
 			backgroundImage: {
-				// Compatibility shims. These were multi-stop gradients; they now
-				// resolve to the flat surface of the same name so that pages still
-				// referencing them inherit the new system. Remove each entry once no
-				// page uses the class.
+				// Compatibility shims for pages that still name these. `gradient-card`
+				// is empty so the glass of the Card underneath shows.
 				'gradient-primary': 'linear-gradient(hsl(var(--primary)), hsl(var(--primary)))',
-				'gradient-card': 'linear-gradient(hsl(var(--card)), hsl(var(--card)))'
+				'gradient-card': 'none'
 			},
 			boxShadow: {
 				'sm': 'var(--shadow-sm)',
@@ -104,8 +102,8 @@ export default {
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
+				md: 'calc(var(--radius) - 6px)',
+				sm: 'calc(var(--radius) - 10px)'
 			},
 			keyframes: {
 				'accordion-down': {

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ROBOT_VOICES } from "@/lib/voices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,6 +80,7 @@ export default function ManageEA() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [accentColor, setAccentColor] = useState("#3b82f6");
+  const [voiceId, setVoiceId] = useState("");
   const [isActive, setIsActive] = useState(true);
 
   // Original state for dirty checking
@@ -127,6 +129,7 @@ export default function ManageEA() {
       setDescription(data.description || "");
       setImageUrl(data.avatar_url || "");
       setAccentColor(data.accent_color || "#3b82f6");
+      setVoiceId(data.voice_id || "");
       setVideoUrl(data.background_video_url || "");
       
       const loaded = {
@@ -212,6 +215,7 @@ export default function ManageEA() {
           description: description.trim(),
           avatar_url: imageUrl.trim(),
           accent_color: accentColor,
+          voice_id: voiceId || null,
           background_video_url: videoUrl || null,
         })
         .eq("id", id)
@@ -334,7 +338,7 @@ export default function ManageEA() {
             <Skeleton className="h-4 w-64" />
           </div>
         </div>
-        <Card className="glass-card border-white/10">
+        <Card className="glass-card border-border">
           <CardContent className="p-8 space-y-6">
             <Skeleton className="h-40 w-full rounded-2xl" />
             <div className="grid grid-cols-2 gap-4">
@@ -355,7 +359,7 @@ export default function ManageEA() {
         <Button 
           variant="outline" 
           size="icon" 
-          className="rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-white transition-all shrink-0"
+          className="rounded-xl bg-foreground/5 border-border hover:bg-foreground/5 hover:border-border text-foreground transition-all shrink-0"
           onClick={() => navigate("/manage")}
         >
           <ArrowLeft className="w-5 h-5" />
@@ -366,7 +370,7 @@ export default function ManageEA() {
               EA Profile Configuration
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1">{name || "Configure EA"}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mt-1">{name || "Configure EA"}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">Customize images, settings, parameter overrides, and public descriptions</p>
         </div>
       </div>
@@ -375,9 +379,9 @@ export default function ManageEA() {
         {/* Left column: Visuals & Theme */}
         <div className="lg:col-span-1 space-y-6">
           {/* Accent color & Info */}
-          <Card className="glass-card border-white/10 overflow-hidden">
-            <CardHeader className="p-5 border-b border-white/5 bg-gradient-to-r from-card to-black/20">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-white">
+          <Card className="glass-card border-border overflow-hidden">
+            <CardHeader className="p-5 border-b border-border ">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
                 <Palette className="w-4 h-4 text-primary" /> Visual Branding
               </CardTitle>
             </CardHeader>
@@ -390,22 +394,22 @@ export default function ManageEA() {
                     type="color"
                     value={accentColor}
                     onChange={(e) => setAccentColor(e.target.value)}
-                    className="w-12 h-10 p-0 rounded-lg border border-white/10 bg-transparent cursor-pointer"
+                    className="w-12 h-10 p-0 rounded-lg border border-border bg-transparent cursor-pointer"
                   />
                   <Input
                     type="text"
                     value={accentColor}
                     onChange={(e) => setAccentColor(e.target.value)}
                     placeholder="#3b82f6"
-                    className="flex-1 bg-white/5 border-white/10 text-white font-mono text-sm uppercase"
+                    className="flex-1 bg-foreground/5 border-border text-foreground font-mono text-sm uppercase"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status Override</Label>
-                <div className="flex items-center justify-between p-3 bg-black/20 border border-white/5 rounded-xl">
-                  <span className="text-xs text-white/80">Visible for licensing</span>
+                <div className="flex items-center justify-between p-3 bg-foreground/5 border border-border rounded-xl">
+                  <span className="text-xs text-foreground/80">Visible for licensing</span>
                   <Switch 
                     checked={isActive} 
                     onCheckedChange={setIsActive} 
@@ -417,9 +421,9 @@ export default function ManageEA() {
           </Card>
 
           {/* Media uploader */}
-          <Card className="glass-card border-white/10 overflow-hidden">
-            <CardHeader className="p-5 border-b border-white/5">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-white">
+          <Card className="glass-card border-border overflow-hidden">
+            <CardHeader className="p-5 border-b border-border">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
                 <Upload className="w-4 h-4 text-secondary" /> Media & Logo
               </CardTitle>
             </CardHeader>
@@ -427,14 +431,14 @@ export default function ManageEA() {
               {/* Dropzone */}
               <div
                 className={`relative border border-dashed rounded-xl p-4 transition-all duration-200 text-center ${
-                  dragActive ? "border-primary bg-primary/5" : "border-white/10 hover:border-white/20"
+                  dragActive ? "border-primary bg-primary/5" : "border-border hover:border-border"
                 }`}
                 onDrop={handleDrop}
                 onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
                 onDragLeave={(e) => { e.preventDefault(); setDragActive(false); }}
               >
                 <Upload className="w-5 h-5 text-muted-foreground mx-auto mb-2" />
-                <p className="text-xs text-white/80 font-medium">Drag EA image here</p>
+                <p className="text-xs text-foreground/80 font-medium">Drag EA image here</p>
                 <button
                   type="button"
                   className="text-[10px] text-primary underline mt-1 block w-full text-center"
@@ -460,13 +464,13 @@ export default function ManageEA() {
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     placeholder="https://example.com/image.jpg"
-                    className="bg-white/5 border-white/10 text-white text-xs pl-8"
+                    className="bg-foreground/5 border-border text-foreground text-xs pl-8"
                   />
                   <Link className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-3" />
                   {imageUrl && (
                     <button
                       type="button"
-                      className="absolute right-2.5 top-3 text-muted-foreground hover:text-white"
+                      className="absolute right-2.5 top-3 text-muted-foreground hover:text-foreground"
                       onClick={() => setImageUrl("")}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -479,7 +483,7 @@ export default function ManageEA() {
                   mentor sees the crop, accent tint and scrim before saving.
                   Always shown: with no image it previews the initials fallback,
                   which is what buyers actually get. */}
-              <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+              <div className="rounded-xl border border-border bg-foreground/5 p-3">
                 <div className="mb-2.5 flex items-center justify-between">
                   <Label className="text-xs text-muted-foreground">In the app</Label>
                   {imageUrl && (
@@ -488,7 +492,7 @@ export default function ManageEA() {
                       size="sm"
                       type="button"
                       onClick={() => setImageUrl("")}
-                      className="h-6 px-2 text-[10px] text-muted-foreground hover:text-white"
+                      className="h-6 px-2 text-[10px] text-muted-foreground hover:text-foreground"
                     >
                       Clear image
                     </Button>
@@ -504,9 +508,9 @@ export default function ManageEA() {
           </Card>
 
           {/* Loop video */}
-          <Card className="glass-card border-white/10 overflow-hidden">
-            <CardHeader className="p-5 border-b border-white/5">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-white">
+          <Card className="glass-card border-border overflow-hidden">
+            <CardHeader className="p-5 border-b border-border">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
                 <Film className="w-4 h-4 text-secondary" /> Loop video
               </CardTitle>
               <CardDescription className="text-xs">
@@ -515,7 +519,7 @@ export default function ManageEA() {
             </CardHeader>
             <CardContent className="p-5 space-y-3">
               {videoUrl ? (
-                <div className="rounded-xl overflow-hidden border border-white/10 bg-black">
+                <div className="rounded-xl overflow-hidden border border-border bg-black">
                   <video src={videoUrl} poster={imageUrl || undefined} autoPlay loop muted playsInline className="w-full aspect-[3/4] object-cover" />
                 </div>
               ) : (
@@ -534,7 +538,7 @@ export default function ManageEA() {
               </div>
               <input ref={videoInputRef} type="file" accept="video/mp4,video/quicktime" onChange={handleVideoFile} className="hidden" />
               {videoError && (
-                <p className="text-xs text-rose-400 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> {videoError}</p>
+                <p className="text-xs text-destructive flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> {videoError}</p>
               )}
             </CardContent>
           </Card>
@@ -542,21 +546,21 @@ export default function ManageEA() {
 
         {/* Right column: Main fields & Markdown Editor */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="glass-card border-white/10">
+          <Card className="glass-card border-border">
             <CardContent className="p-6 space-y-6">
               
               {/* Name field */}
               <div className="space-y-2">
-                <Label htmlFor="ea-name" className="text-sm font-semibold text-white">Expert Advisor Name</Label>
+                <Label htmlFor="ea-name" className="text-sm font-semibold text-foreground">Expert Advisor Name</Label>
                 <Input
                   id="ea-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. SMC Trend Rider"
-                  className={`bg-white/5 border-white/10 text-white ${formErrors.name ? "border-rose-500/50" : ""}`}
+                  className={`bg-foreground/5 border-border text-foreground ${formErrors.name ? "border-rose-500/50" : ""}`}
                 />
                 {formErrors.name && (
-                  <p className="text-xs text-rose-400 flex items-center gap-1 mt-1">
+                  <p className="text-xs text-destructive flex items-center gap-1 mt-1">
                     <AlertTriangle className="w-3.5 h-3.5" /> {formErrors.name}
                   </p>
                 )}
@@ -564,35 +568,35 @@ export default function ManageEA() {
 
               {/* Display Name field */}
               <div className="space-y-2">
-                <Label htmlFor="ea-display-name" className="text-sm font-semibold text-white">Display Name</Label>
+                <Label htmlFor="ea-display-name" className="text-sm font-semibold text-foreground">Display Name</Label>
                 <Input
                   id="ea-display-name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. SMC Trend Rider Pro"
-                  className="bg-white/5 border-white/10 text-white"
+                  className="bg-foreground/5 border-border text-foreground"
                 />
               </div>
 
               {/* Allowed Trading Symbols/Quotes (Dynamic Tag Input) */}
               <div className="space-y-3 pt-2">
-                <Label htmlFor="custom-symbol-input" className="text-sm font-semibold text-white">Allowed Trading Symbols/Quotes</Label>
+                <Label htmlFor="custom-symbol-input" className="text-sm font-semibold text-foreground">Allowed Trading Symbols/Quotes</Label>
                 
                 {/* Active Tags */}
-                <div className="flex flex-wrap gap-2 min-h-10 p-3 bg-black/40 border border-white/10 rounded-xl">
+                <div className="flex flex-wrap gap-2 min-h-10 p-3 bg-foreground/5 border border-border rounded-xl">
                   {symbols.length === 0 ? (
                     <span className="text-xs text-muted-foreground italic self-center">No symbols configured. (All symbols allowed)</span>
                   ) : (
                     symbols.map(sym => (
                       <Badge 
                         key={sym} 
-                        className="bg-primary hover:bg-primary/80 text-white flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-lg shadow-[0_0_10px_rgba(59,130,246,0.25)] border border-primary/20"
+                        className="bg-primary hover:bg-primary/80 text-primary-foreground flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-lg border border-primary/20"
                       >
                         <span className="text-xs font-mono font-bold">{sym}</span>
                         <button 
                           type="button" 
                           onClick={() => setSymbols(prev => prev.filter(s => s !== sym))}
-                          className="hover:bg-white/20 rounded-md p-0.5 transition-colors"
+                          className="hover:bg-foreground/5 rounded-md p-0.5 transition-colors"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -606,7 +610,7 @@ export default function ManageEA() {
                   <Input 
                     id="custom-symbol-input"
                     placeholder="Enter custom symbol (e.g. GBPUSD)"
-                    className="bg-white/5 border-white/10 text-white text-xs font-mono"
+                    className="bg-foreground/5 border-border text-foreground text-xs font-mono"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -623,7 +627,7 @@ export default function ManageEA() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    className="border-white/10 bg-white/5 text-xs text-white hover:bg-white/10 shrink-0 px-4"
+                    className="border-border bg-foreground/5 text-xs text-foreground hover:bg-foreground/5 shrink-0 px-4"
                     onClick={() => {
                       const input = document.getElementById("custom-symbol-input") as HTMLInputElement;
                       if (input) {
@@ -653,7 +657,7 @@ export default function ManageEA() {
                           className={`text-xs font-mono font-semibold px-2 py-1 rounded-md border transition-all ${
                             isSelected 
                               ? "bg-primary/20 border-primary/30 text-primary-foreground/50 opacity-50 cursor-not-allowed" 
-                              : "border-white/10 text-white/70 hover:bg-white/5 hover:text-white"
+                              : "border-border text-foreground/70 hover:bg-foreground/5 hover:text-foreground"
                           }`}
                           onClick={() => {
                             if (!symbols.includes(sym)) {
@@ -669,10 +673,34 @@ export default function ManageEA() {
                 </div>
               </div>
 
+              {/* Robot voice: what users hear when this robot speaks */}
+              <div className="space-y-2 pt-2">
+                <div className="flex justify-between items-center">
+                  <Label htmlFor="ea-voice" className="text-sm font-semibold text-foreground">Robot Voice</Label>
+                  {voiceId && (
+                    <a href={`https://fish.audio/m/${voiceId}`} target="_blank" rel="noreferrer" className="text-[10px] text-muted-foreground underline">
+                      Listen to a sample
+                    </a>
+                  )}
+                </div>
+                <select
+                  id="ea-voice"
+                  value={voiceId}
+                  onChange={(e) => setVoiceId(e.target.value)}
+                  className="w-full h-10 rounded-md bg-foreground/5 border border-border text-foreground text-sm px-3"
+                >
+                  <option value="" className="bg-neutral-900">Default NovaHost robot voice</option>
+                  {ROBOT_VOICES.map((v) => (
+                    <option key={v.id} value={v.id} className="bg-neutral-900">{v.name} · {v.desc}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-muted-foreground">Every user of this robot hears this voice.</p>
+              </div>
+
               {/* Custom TTS Announcement */}
               <div className="space-y-2 pt-2">
                 <div className="flex justify-between items-center">
-                  <Label htmlFor="ea-tts-script" className="text-sm font-semibold text-white">Custom TTS Announcement</Label>
+                  <Label htmlFor="ea-tts-script" className="text-sm font-semibold text-foreground">Custom TTS Announcement</Label>
                   <span className="text-[10px] text-muted-foreground italic">Speaks aloud on mobile app load</span>
                 </div>
                 <Textarea
@@ -681,26 +709,26 @@ export default function ManageEA() {
                   onChange={(e) => setTtsScript(e.target.value)}
                   placeholder="e.g., Wakanda AI has optimized liquidity and is ready to execute trades."
                   rows={3}
-                  className="bg-white/5 border-white/10 text-white text-sm"
+                  className="bg-foreground/5 border-border text-foreground text-sm"
                 />
               </div>
 
               {/* Markdown description tabs */}
               <div className="space-y-2">
-                <Label className="text-sm font-semibold text-white">Public Description</Label>
+                <Label className="text-sm font-semibold text-foreground">Public Description</Label>
                 <Tabs defaultValue="editor" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 bg-black/40 border border-white/10 rounded-xl p-1">
+                  <TabsList className="grid w-full grid-cols-2 bg-foreground/5 border border-border rounded-xl p-1">
                     <TabsTrigger value="editor" className="rounded-lg text-xs">Editor</TabsTrigger>
                     <TabsTrigger value="preview" className="rounded-lg text-xs flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> Preview</TabsTrigger>
                   </TabsList>
                   
                   <TabsContent value="editor" className="mt-3 space-y-2">
-                    <div className="flex flex-wrap gap-1 p-1 bg-white/5 border border-white/10 rounded-lg items-center text-xs">
+                    <div className="flex flex-wrap gap-1 p-1 bg-foreground/5 border border-border rounded-lg items-center text-xs">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="w-7 h-7 hover:bg-white/10"
+                        className="w-7 h-7 hover:bg-foreground/5"
                         onClick={() => {
                           const ta = document.getElementById("ea-desc-textarea") as HTMLTextAreaElement;
                           if (ta) {
@@ -711,13 +739,13 @@ export default function ManageEA() {
                           }
                         }}
                       >
-                        <Bold className="w-3.5 h-3.5 text-white" />
+                        <Bold className="w-3.5 h-3.5 text-foreground" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="w-7 h-7 hover:bg-white/10"
+                        className="w-7 h-7 hover:bg-foreground/5"
                         onClick={() => {
                           const ta = document.getElementById("ea-desc-textarea") as HTMLTextAreaElement;
                           if (ta) {
@@ -728,9 +756,9 @@ export default function ManageEA() {
                           }
                         }}
                       >
-                        <Italic className="w-3.5 h-3.5 text-white" />
+                        <Italic className="w-3.5 h-3.5 text-foreground" />
                       </Button>
-                      <Separator orientation="vertical" className="h-4 bg-white/10 mx-1" />
+                      <Separator orientation="vertical" className="h-4 bg-foreground/5 mx-1" />
                       <span className="text-[10px] text-muted-foreground">Markdown syntax supported</span>
                     </div>
                     
@@ -740,14 +768,14 @@ export default function ManageEA() {
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Explain features, risk limits, optimal timeframes, pairs..."
                       rows={8}
-                      className="bg-white/5 border-white/10 text-white text-sm resize-none"
+                      className="bg-foreground/5 border-border text-foreground text-sm resize-none"
                     />
                   </TabsContent>
 
                   <TabsContent value="preview" className="mt-3">
-                    <div className="p-4 rounded-xl border border-white/10 bg-black/40 min-h-[200px] text-sm overflow-y-auto max-h-[300px]">
+                    <div className="p-4 rounded-xl border border-border bg-foreground/5 min-h-[200px] text-sm overflow-y-auto max-h-[300px]">
                       {description ? (
-                        <div className="prose prose-sm dark:prose-invert text-white/80 [&>h1]:text-white [&>h2]:text-white [&>h3]:text-white [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5">
+                        <div className="prose prose-sm dark:prose-invert text-foreground/80 [&>h1]:text-foreground [&>h2]:text-foreground [&>h3]:text-foreground [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {description}
                           </ReactMarkdown>
@@ -761,12 +789,12 @@ export default function ManageEA() {
               </div>
 
               {/* Footer controls */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/5">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
                 <div className="flex gap-2">
                   <Button
                     type="button"
                     variant="outline"
-                    className="border-white/10 bg-white/5 hover:bg-white/10 text-white rounded-xl"
+                    className="border-border bg-foreground/5 hover:bg-foreground/5 text-foreground rounded-xl"
                     disabled={!hasUnsavedChanges || isSaving}
                     onClick={handleReset}
                   >
@@ -775,7 +803,7 @@ export default function ManageEA() {
                 </div>
                 <Button
                   type="submit"
-                  className="bg-primary text-white rounded-xl shadow-lg shadow-primary/25 disabled:opacity-50 flex items-center gap-2"
+                  className="bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/25 disabled:opacity-50 flex items-center gap-2"
                   disabled={!hasUnsavedChanges || isSaving}
                 >
                   {isSaving ? (

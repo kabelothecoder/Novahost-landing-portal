@@ -160,7 +160,7 @@ export function MfaGate({ children }: { children: React.ReactNode }) {
 
   if (phase === "checking") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );
@@ -169,7 +169,7 @@ export function MfaGate({ children }: { children: React.ReactNode }) {
   const enrolling = phase === "enroll";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <Card className="w-full max-w-[420px]">
         <CardContent className="p-7">
           <div className="flex flex-col items-center text-center">

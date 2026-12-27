@@ -3,16 +3,15 @@
 @tailwind utilities;
 
 /*
- * NovaHost portal design system.
+ * NovaHost console design system: glass over a soft magenta, violet and cyan
+ * glow, the colours of the robot mark. Chosen by the owner on 2026-12-27, in
+ * place of the earlier neutral grey.
  *
- * Two rules govern everything below:
- *
- *   1. Surfaces are neutral. Every background, border and text colour is a pure
- *      grey (zero saturation). Depth comes from lightness steps and 1px
- *      borders, never from gradients, glows or blur.
- *   2. Colour is semantic. The blue accent marks the one primary action on a
- *      screen; green and red mean long and short. Nothing is coloured for
- *      decoration, so when something is coloured it means something.
+ *   1. The glow lives on the page ground only. Panels are glass on top of it,
+ *      dense enough that every figure keeps its contrast.
+ *   2. Violet marks actions and where you are. Green and red still mean long
+ *      and short, or good and bad, and nothing else.
+ *   3. The full gradient (`.bg-visor`) is for one button or edge per screen.
  *
  * Both themes are first-class: no component may hardcode a colour, because
  * anything hardcoded is broken in the other theme.
@@ -20,34 +19,34 @@
 
 @layer base {
   :root {
-    /* Surfaces — neutral greys, lightest to darkest */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 9%;
+    /* Surfaces */
+    --background: 250 45% 97%;
+    --foreground: 250 35% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card-foreground: 250 35% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover-foreground: 250 35% 10%;
 
     /* Recessed surfaces — table headers, inset panels, hover states */
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 252 30% 94%;
+    --muted-foreground: 250 12% 38%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 252 30% 94%;
+    --secondary-foreground: 250 35% 10%;
 
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 255 40% 92%;
+    --accent-foreground: 250 35% 10%;
 
     /* Brand accent — reserved for the single primary action per screen */
-    --primary: 212 80% 45%;
+    --primary: 265 72% 50%;
     --primary-foreground: 0 0% 100%;
     /* Tint for selected nav rows and focus surfaces */
-    --primary-muted: 212 80% 96%;
+    --primary-muted: 265 80% 95%;
     /* Hover state for accent-coloured text/links. Named "glow" for backwards
        compatibility with pages not yet converted; it no longer glows. */
-    --primary-glow: 212 80% 38%;
+    --primary-glow: 265 72% 42%;
 
     /* Semantic — direction of a trade. Never decorative. */
     --long: 142 68% 32%;
@@ -63,9 +62,9 @@
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 212 80% 45%;
+    --border: 252 25% 87%;
+    --input: 252 22% 80%;
+    --ring: 265 72% 50%;
 
     /* Elevation — barely there. Borders do most of the separating. */
     --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.04);
@@ -73,60 +72,55 @@
     --shadow-popover: 0 4px 16px -2px hsl(0 0% 0% / 0.10), 0 2px 6px -2px hsl(0 0% 0% / 0.06);
 
     /* Glass material — see the .glass rule below for when it may be used. */
-    --glass-bg: rgba(255, 255, 255, 0.66);
-    --glass-bg-strong: rgba(255, 255, 255, 0.86);
-    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.95);
+    --glass-border: rgba(92, 70, 160, 0.16);
     --glass-highlight: rgba(255, 255, 255, 0.9);
     --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.16);
 
     /* Ambient ground the chrome is translucent against. Static: the previous
        version panned for 30s on a loop behind every page. */
-    --backdrop: radial-gradient(
-        60rem 40rem at 12% -10%,
-        hsl(212 80% 45% / 0.07),
-        transparent 60%
-      ),
-      radial-gradient(50rem 34rem at 100% 0%, hsl(262 70% 55% / 0.05), transparent 55%);
+    --backdrop: radial-gradient(44rem 30rem at 0% -8%, hsl(328 85% 60% / 0.16), transparent 65%),
+      radial-gradient(52rem 36rem at 55% -14%, hsl(271 91% 65% / 0.15), transparent 65%),
+      radial-gradient(44rem 34rem at 104% 6%, hsl(190 82% 53% / 0.16), transparent 62%);
 
-    --radius: 0.5rem;
+    --radius: 1rem;
 
     /* Sidebar reads as chrome: flush white, separated by a hairline only */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 32%;
-    --sidebar-primary: 212 80% 45%;
+    --sidebar-background: 250 40% 98%;
+    --sidebar-foreground: 250 14% 32%;
+    --sidebar-primary: 265 72% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 95%;
-    --sidebar-accent-foreground: 0 0% 9%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 212 80% 45%;
+    --sidebar-accent: 255 40% 93%;
+    --sidebar-accent-foreground: 250 35% 10%;
+    --sidebar-border: 252 25% 88%;
+    --sidebar-ring: 265 72% 50%;
   }
 
   .dark {
-    /* Neutral near-black. No blue tint — the trading desks it sits beside
-       (Binance, Kraken, Coinbase) are all achromatic, and a tinted grey makes
-       real green/red P&L harder to read. */
-    --background: 0 0% 7%;
-    --foreground: 0 0% 96%;
+    /* The same indigo-black as the marketing site and the iPhone app. */
+    --background: 240 33% 4%;
+    --foreground: 240 20% 97%;
 
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 96%;
+    --card: 245 24% 9%;
+    --card-foreground: 240 20% 97%;
 
-    --popover: 0 0% 11%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 245 24% 11%;
+    --popover-foreground: 240 20% 97%;
 
-    --muted: 0 0% 13%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 245 20% 14%;
+    --muted-foreground: 245 14% 68%;
 
-    --secondary: 0 0% 13%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 245 20% 15%;
+    --secondary-foreground: 240 20% 97%;
 
-    --accent: 0 0% 16%;
-    --accent-foreground: 0 0% 96%;
+    --accent: 250 24% 19%;
+    --accent-foreground: 240 20% 97%;
 
-    --primary: 212 85% 62%;
-    --primary-foreground: 0 0% 7%;
-    --primary-muted: 212 60% 16%;
-    --primary-glow: 212 85% 72%;
+    --primary: 265 92% 77%;
+    --primary-foreground: 245 40% 8%;
+    --primary-muted: 265 40% 18%;
+    --primary-glow: 265 95% 85%;
 
     --long: 142 66% 50%;
     --long-foreground: 0 0% 7%;
@@ -140,9 +134,9 @@
     --destructive: 0 82% 62%;
     --destructive-foreground: 0 0% 7%;
 
-    --border: 0 0% 16%;
-    --input: 0 0% 18%;
-    --ring: 212 85% 62%;
+    --border: 248 18% 19%;
+    --input: 248 18% 25%;
+    --ring: 265 92% 77%;
 
     /* On dark, shadows read as smudges. Borders carry the separation. */
     --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
@@ -151,27 +145,24 @@
 
     /* On dark the panel is a dark veil, not a white one. A white film over a
        near-black ground greys the whole surface and kills the art underneath. */
-    --glass-bg: rgba(24, 24, 24, 0.55);
-    --glass-bg-strong: rgba(18, 18, 18, 0.86);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-highlight: rgba(255, 255, 255, 0.16);
+    --glass-bg: rgba(30, 26, 52, 0.62);
+    --glass-bg-strong: rgba(20, 18, 34, 0.94);
+    --glass-border: rgba(190, 175, 255, 0.15);
+    --glass-highlight: rgba(255, 255, 255, 0.09);
     --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
 
-    --backdrop: radial-gradient(
-        60rem 40rem at 12% -10%,
-        hsl(212 85% 62% / 0.10),
-        transparent 60%
-      ),
-      radial-gradient(50rem 34rem at 100% 0%, hsl(262 70% 60% / 0.07), transparent 55%);
+    --backdrop: radial-gradient(44rem 30rem at 0% -8%, hsl(328 85% 60% / 0.30), transparent 65%),
+      radial-gradient(52rem 36rem at 55% -14%, hsl(271 91% 65% / 0.34), transparent 65%),
+      radial-gradient(44rem 34rem at 104% 6%, hsl(190 82% 53% / 0.26), transparent 62%);
 
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 63%;
-    --sidebar-primary: 212 85% 62%;
-    --sidebar-primary-foreground: 0 0% 7%;
-    --sidebar-accent: 0 0% 13%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 212 85% 62%;
+    --sidebar-background: 243 30% 6%;
+    --sidebar-foreground: 245 14% 70%;
+    --sidebar-primary: 265 92% 77%;
+    --sidebar-primary-foreground: 245 40% 8%;
+    --sidebar-accent: 250 24% 16%;
+    --sidebar-accent-foreground: 240 20% 97%;
+    --sidebar-border: 248 18% 16%;
+    --sidebar-ring: 265 92% 77%;
   }
 }
 
@@ -182,13 +173,18 @@
 
   body {
     @apply bg-background text-foreground;
-    /* Layered over the background colour, not replacing it — a transparent body
-       would borrow whatever the host paints. Fixed so it does not slide under
-       scrolling content. */
-    background-image: var(--backdrop);
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /* A fixed layer, not background-attachment: iOS Safari ignores that. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--backdrop);
   }
 
   /* Money, lot sizes and counts must not reflow as digits change. */
@@ -200,17 +196,10 @@
 
 @layer components {
   /*
-   * Glass is a material, not a decoration.
-   *
-   * The rule is the one the Android app already follows (CLAUDE.md §4): glass
-   * over art, flat card over a flat ground. A translucent panel earns its blur
-   * only when there is something behind it worth half-seeing — mentor art, the
-   * page an overlay covers, the ambient backdrop the chrome floats on. Over a
-   * plain surface it is a card that costs contrast for nothing, which is what
-   * the whole portal used to be.
-   *
-   * So: `.glass` on the licence card and the chrome. Data cards, tables and
-   * numbers stay flat.
+   * Two weights of glass. `.glass` blurs what is behind it: chrome and
+   * anything over art. `.glass-card` is the same material without the blur,
+   * for the many panels that sit on the glow. Blurring a smooth gradient
+   * changes nothing on screen and costs a phone its scroll speed.
    */
   .glass {
     background: var(--glass-bg);
@@ -233,15 +222,11 @@
     -webkit-backdrop-filter: blur(24px) saturate(140%);
   }
 
-  /*
-   * Compatibility shims for pages not yet converted. `glass-modal` maps to the
-   * real overlay material; `glass-card` stays deliberately flat, because the
-   * places it is used are plain data panels on plain grounds — exactly the case
-   * the rule above says must not be glass.
-   */
   .glass-card,
   .glass-panel {
-    @apply bg-card border border-border shadow-card;
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-highlight);
   }
 
   .glass-modal {
@@ -256,6 +241,12 @@
      `body` as a static layer instead. */
   .animated-bg {
     display: none;
+  }
+
+  /* The robot mark's visor. Dark text on it: white fails contrast on the cyan end. */
+  .bg-visor {
+    background-image: linear-gradient(100deg, #f0439e 0%, #a855f7 48%, #22c9e8 100%);
+    color: #07070e !important; /* beats the button variant's own text colour */
   }
 
   /* Section label above a group of rows — the small uppercase key used by

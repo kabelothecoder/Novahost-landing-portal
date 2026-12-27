@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   BadgeCheck,
-  Banknote,
   Gift,
   KeyRound,
   Radio,
@@ -24,6 +23,8 @@ import { money, monthLabel, percent, relative } from "@/lib/format";
 import { useAsync } from "@/hooks/use-async";
 import { Empty, LoadError, Panel, Stat, TableSkeleton } from "@/components/primitives";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -70,12 +71,31 @@ export default function Overview() {
       </div>
 
       {/* ── Money: PayPal is the live checkout; approved claims are its only record ── */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat loading={loading} label="PayPal revenue" value={rand(pp?.grossTotal ?? 0)} hint={`${usd(pp?.grossTotal ?? 0)} at R${ZAR_PER_USD.toFixed(2)}/$`} icon={Banknote} tone="good" />
-        <Stat loading={loading} label="PayPal sales" value={String(pp?.paidCount ?? 0)} hint="Approved claims" />
-        <Stat loading={loading} label="This month" value={rand(ppMonth?.gross ?? 0)} hint={`${ppMonth?.count ?? 0} sales · ${usd(ppMonth?.gross ?? 0)}`} />
-        <Stat loading={loading} label="Average sale" value={rand(pp && pp.paidCount ? pp.grossTotal / pp.paidCount : 0)} />
-      </div>
+      <Card className="relative overflow-hidden p-5 md:p-8">
+        <div aria-hidden="true" className="bg-visor absolute inset-x-0 top-0 h-[3px]" />
+        <p className="text-sm text-muted-foreground">PayPal sales this month</p>
+        {loading ? (
+          <Skeleton className="mt-2 h-12 w-48" />
+        ) : (
+          <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl">{rand(ppMonth?.gross ?? 0)}</p>
+        )}
+        <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            ["Sales this month", String(ppMonth?.count ?? 0)],
+            ["All-time revenue", rand(pp?.grossTotal ?? 0)],
+            ["All-time sales", String(pp?.paidCount ?? 0)],
+            ["Average sale", rand(pp?.paidCount ? pp.grossTotal / pp.paidCount : 0)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">{loading ? "…" : value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-5 text-xs text-muted-foreground">
+          Approved sales before PayPal fees, {usd(pp?.grossTotal ?? 0)} in all, shown at R{ZAR_PER_USD.toFixed(2)} to the dollar.
+        </p>
+      </Card>
 
       {/* Anything that would quietly distort the numbers above says so here
           rather than being silently folded in or silently dropped. */}
@@ -163,7 +183,7 @@ export default function Overview() {
       </Panel>
 
       {/* ── The platform ── */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat
           loading={loading}
           label="Entitled users"
@@ -196,7 +216,7 @@ export default function Overview() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat
           loading={loading}
           label="Licences"

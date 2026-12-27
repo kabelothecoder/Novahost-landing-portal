@@ -566,7 +566,7 @@ export const api = {
         id: string;
         appEmail: string;
         paypalEmail: string;
-        product: "APP" | "SCANS";
+        product: "APP" | "SCANS" | "EXTRA_ACCOUNT";
         status: "pending" | "approved" | "rejected";
         requestedAt: string;
         decidedAt: string | null;

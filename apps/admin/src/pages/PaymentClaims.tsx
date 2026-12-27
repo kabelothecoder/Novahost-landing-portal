@@ -23,17 +23,21 @@ import {
 type Row = Awaited<ReturnType<typeof api.paymentClaimsList>>["rows"][number];
 
 const PRODUCT_LABEL: Record<Row["product"], string> = {
-  APP: "App access · $37 · 60 days",
-  SCANS: "Scan pack · $11 · 15 scans",
+  APP: "App access",
+  SCANS: "Scan pack · 15 scans",
+  EXTRA_ACCOUNT: "Extra broker account · 30 days",
 };
 
 const APPROVE_LABEL: Record<Row["product"], string> = {
-  APP: "Approve · give 60 days",
+  APP: "Approve · give 45 days",
   SCANS: "Approve · add 15 scans",
+  // Only ever filed by the automatic checkout, already approved.
+  EXTRA_ACCOUNT: "Approve",
 };
 
 /**
- * "I've paid" claims for the hosted PayPal links.
+ * "I've paid" claims for the hosted PayPal links, plus every sale the automatic
+ * PayPal checkout approved by itself ("Approved by PayPal checkout").
  *
  * PayPal tells the app nothing, so a payer says what they bought and which
  * email they paid with, and the app asks here. A claim grants nothing until
@@ -312,7 +316,7 @@ export default function PaymentClaims() {
               onChange={(e) => setDeclineNote(e.target.value)}
               maxLength={300}
               rows={4}
-              placeholder="e.g. I could not find a $37 payment from that PayPal email. Send me your PayPal receipt."
+              placeholder="e.g. I could not find a $30 payment from that PayPal email. Send me your PayPal receipt."
             />
           </div>
           <DialogFooter>

@@ -29,7 +29,7 @@ export function AuthLayout({ children, wide = false }: AuthLayoutProps) {
   ];
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className={cn("w-full", wide ? "max-w-xl" : "max-w-sm")}>
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           {/* Decorative: the name is spelled out directly below it. */}

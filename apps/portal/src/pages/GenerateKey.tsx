@@ -412,7 +412,7 @@ export default function GenerateKey() {
       <div className="space-y-8 animate-fade-in">
         <div className="animate-scale-in">
           <Skeleton className="h-8 w-48 mb-2" />
-          <Skeleton className="h-4 w-96" />
+          <Skeleton className="h-4 w-96 max-w-full" />
         </div>
         <Card className="animate-scale-in glass-card" style={{ animationDelay: "150ms" }}>
           <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
@@ -437,7 +437,7 @@ export default function GenerateKey() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {quota && (
-            <div className="flex items-center gap-2 bg-white/5 dark:bg-black/20 backdrop-blur-md rounded-xl p-2 px-4 border border-white/20 dark:border-white/10 shadow-sm glass-card text-xs font-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 bg-foreground/5 backdrop-blur-md rounded-xl p-2 px-4 border border-border shadow-sm glass-card text-xs font-mono uppercase tracking-widest text-primary font-bold">
               <Coins className="w-3.5 h-3.5" />
               {quota.limit === null ? "Unlimited keys" : `${quota.used} of ${quota.limit} keys used`}
             </div>
@@ -546,8 +546,8 @@ export default function GenerateKey() {
               <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm">
                 <Bot className="w-5 h-5 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-amber-600 dark:text-amber-400">No Expert Advisors Found</p>
-                  <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-1">
+                  <p className="font-semibold text-warning dark:text-warning">No Expert Advisors Found</p>
+                  <p className="text-xs text-warning/80 dark:text-warning/80 mt-1">
                     You cannot generate a license key because there are no Expert Advisors registered in the database. Please create an EA first under <span className="underline cursor-pointer font-bold" onClick={() => navigate("/manage")}>Manage EAs</span>.
                   </p>
                 </div>
@@ -617,7 +617,7 @@ export default function GenerateKey() {
 
           {lastBatch && (
             <div className="mt-8 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-border bg-foreground/5 p-4">
                 <div>
                   <p className="text-sm font-bold text-foreground">{lastBatch.keys.length} keys generated — {lastBatch.label}</p>
                   <p className="text-xs text-muted-foreground">{lastBatch.eaName} • {lastBatch.planName}</p>
@@ -674,25 +674,25 @@ export default function GenerateKey() {
               {recentKeys.map(key => (
                 <div 
                   key={key.id} 
-                  className="p-5 rounded-2xl border border-white/10 bg-black/40 flex flex-col justify-between space-y-4"
+                  className="p-5 rounded-2xl border border-border bg-foreground/5 flex flex-col justify-between space-y-4"
                   style={{ borderLeft: `4px solid ${key.accentColor ?? "hsl(var(--border))"}` }}
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-white font-bold text-base">{key.username}</h3>
+                        <h3 className="text-foreground font-bold text-base">{key.username}</h3>
                         <p className="text-xs text-muted-foreground mt-0.5">{key.eaName} • {key.plan}</p>
                       </div>
                       {getStatusBadge(key.status)}
                     </div>
                     
-                    <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 justify-between">
-                      <code className="text-xs font-mono font-bold text-white/95 tracking-wider break-all">{key.licenseKey}</code>
+                    <div className="flex items-center gap-2 bg-foreground/5 border border-border rounded-xl px-3.5 py-2.5 justify-between">
+                      <code className="text-xs font-mono font-bold text-foreground/95 tracking-wider break-all">{key.licenseKey}</code>
                       <div className="flex gap-1 shrink-0">
-                        <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-white/10" onClick={() => copyKey(key.licenseKey)}>
+                        <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-foreground/5" onClick={() => copyKey(key.licenseKey)}>
                           <Copy className="w-4 h-4 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-white/10" onClick={() => triggerEmailModal(key)}>
+                        <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-foreground/5" onClick={() => triggerEmailModal(key)}>
                           <Mail className="w-4 h-4 text-primary" />
                         </Button>
                       </div>
@@ -704,7 +704,7 @@ export default function GenerateKey() {
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="h-8 text-xs text-primary hover:text-primary-glow font-bold gap-1 px-3 hover:bg-white/5 rounded-xl"
+                      className="h-8 text-xs text-primary hover:text-primary-glow font-bold gap-1 px-3 hover:bg-foreground/5 rounded-xl"
                       onClick={() => navigate(`/license-details/${key.licenseKey}`)}
                     >
                       <Eye className="w-3.5 h-3.5" /> Details
@@ -782,18 +782,18 @@ export default function GenerateKey() {
 
       {/* Email Dispatch Modal */}
       <Dialog open={emailModalOpen} onOpenChange={setEmailModalOpen}>
-        <DialogContent className="glass-modal border-white/10 max-w-sm">
+        <DialogContent className="glass-modal border-border max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="w-5 h-5 text-primary" /> Email License Key
             </DialogTitle>
-            <DialogDescription className="text-white/60">
+            <DialogDescription className="text-foreground/60">
               Send the custom activation key directly to the user's inbox.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSendEmail} className="space-y-4 mt-2">
             <div className="space-y-2">
-              <Label htmlFor="destination-email" className="text-xs text-white/80">Destination Email Address</Label>
+              <Label htmlFor="destination-email" className="text-xs text-foreground/80">Destination Email Address</Label>
               <Input
                 id="destination-email"
                 type="email"
@@ -801,14 +801,14 @@ export default function GenerateKey() {
                 value={destinationEmail}
                 onChange={e => setDestinationEmail(e.target.value)}
                 placeholder="user@example.com"
-                className="bg-white/5 border-white/10 text-white text-sm"
+                className="bg-foreground/5 border-border text-foreground text-sm"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <Button 
                 type="button" 
                 variant="outline" 
-                className="bg-white/5 border-white/10 text-white rounded-xl"
+                className="bg-foreground/5 border-border text-foreground rounded-xl"
                 onClick={() => setEmailModalOpen(false)}
               >
                 Cancel
@@ -816,7 +816,7 @@ export default function GenerateKey() {
               <Button 
                 type="submit" 
                 disabled={isSendingEmail}
-                className="bg-primary text-white rounded-xl shadow-lg shadow-primary/20"
+                className="bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/20"
               >
                 {isSendingEmail ? (
                   <>Sending...</>
@@ -831,18 +831,18 @@ export default function GenerateKey() {
 
       {/* Request More Keys Modal */}
       <Dialog open={requestDialogOpen} onOpenChange={setRequestDialogOpen}>
-        <DialogContent className="glass-modal border-white/10 max-w-sm">
+        <DialogContent className="glass-modal border-border max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="w-5 h-5 text-primary" /> Request More Keys
             </DialogTitle>
-            <DialogDescription className="text-white/60">
+            <DialogDescription className="text-foreground/60">
               An admin will review this and decide how many to grant.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRequestMore} className="space-y-4 mt-2">
             <div className="space-y-2">
-              <Label htmlFor="request-amount" className="text-xs text-white/80">How many more</Label>
+              <Label htmlFor="request-amount" className="text-xs text-foreground/80">How many more</Label>
               <Input
                 id="request-amount"
                 type="number"
@@ -851,17 +851,17 @@ export default function GenerateKey() {
                 required
                 value={requestAmount}
                 onChange={e => setRequestAmount(Math.max(1, Math.floor(Number(e.target.value)) || 1))}
-                className="bg-white/5 border-white/10 text-white text-sm"
+                className="bg-foreground/5 border-border text-foreground text-sm"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="request-reason" className="text-xs text-white/80">Reason (optional)</Label>
+              <Label htmlFor="request-reason" className="text-xs text-foreground/80">Reason (optional)</Label>
               <Textarea
                 id="request-reason"
                 value={requestReason}
                 onChange={e => setRequestReason(e.target.value)}
                 placeholder="e.g. running a 100-student cohort in October"
-                className="bg-white/5 border-white/10 text-white text-sm"
+                className="bg-foreground/5 border-border text-foreground text-sm"
                 rows={3}
               />
             </div>
@@ -869,7 +869,7 @@ export default function GenerateKey() {
               <Button
                 type="button"
                 variant="outline"
-                className="bg-white/5 border-white/10 text-white rounded-xl"
+                className="bg-foreground/5 border-border text-foreground rounded-xl"
                 onClick={() => setRequestDialogOpen(false)}
               >
                 Cancel
@@ -877,7 +877,7 @@ export default function GenerateKey() {
               <Button
                 type="submit"
                 disabled={isSubmittingRequest}
-                className="bg-primary text-white rounded-xl shadow-lg shadow-primary/20"
+                className="bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/20"
               >
                 {isSubmittingRequest ? "Sending..." : "Send Request"}
               </Button>

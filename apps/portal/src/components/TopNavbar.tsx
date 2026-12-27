@@ -11,35 +11,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
+import { sectionOf } from "@/lib/nav";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 
-/*
- * Longest prefix wins, so `/dispatcher/quick-trade` resolves before
- * `/dispatcher`. The header used to read "Dashboard — Welcome back, Admin" on
- * every route, including the ones that were neither.
- */
-const PAGE_TITLES: Array<[string, string]> = [
-  ["/dispatcher/quick-trade", "Quick Trade"],
-  ["/dispatcher/normal-trade", "Normal Trade"],
-  ["/dispatcher/licenses", "Licenses"],
-  ["/license-details", "License Details"],
-  ["/dashboard/ea", "Expert Advisor"],
-  ["/generate", "Generate Key"],
-  ["/reactivate", "Reactivate Key"],
-  ["/stats", "Key Stats"],
-  ["/manage", "Expert Advisors"],
-  ["/tutorial", "Hosting Guide"],
-  ["/builder", "Web Builder"],
-  ["/feedback", "Feedback"],
-  ["/profile", "Profile"],
-  ["/settings", "Settings"],
-];
 
 function usePageTitle() {
   const { pathname } = useLocation();
-  if (pathname === "/") return "Dashboard";
-  return PAGE_TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Dashboard";
+  if (pathname.startsWith("/profile")) return "Profile";
+  if (pathname.startsWith("/settings")) return "Settings";
+  return sectionOf(pathname)?.label ?? "NovaHost";
 }
 
 export function TopNavbar() {
@@ -62,10 +43,10 @@ export function TopNavbar() {
   // Sticky, and content scrolls under it — which is what gives the blur
   // something to act on.
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/70 px-4 backdrop-blur-xl md:px-8">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/60 px-4 backdrop-blur-xl md:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="-ml-1 shrink-0 text-muted-foreground" />
-        <h1 className="truncate text-sm font-semibold">{title}</h1>
+        <h1 className="truncate text-base font-semibold">{title}</h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">

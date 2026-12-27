@@ -36,13 +36,20 @@ They deploy independently, to separate Vercel projects and separate domains. See
    the only accent. Tokens in `@novahost/shared/brand`, mirrored into Tailwind
    colours in the landing's own config.
 
-2. **Console** (`apps/portal`, `apps/admin`): neutral dual-theme. Every surface
-   is a pure grey; depth comes from lightness steps and 1px borders. Colour is
-   semantic only — the blue accent marks the single primary action on a screen,
-   green and red mean long and short. Defined in each app's `src/index.css`.
+2. **Console** (`apps/portal`, `apps/admin`): NovaHost glass, chosen by the owner
+   on 2026-12-27 in place of neutral grey. Light and dark, following the device.
+   A soft magenta, violet and cyan glow sits on the page ground, and panels are
+   glass over it. Violet marks actions and the current page; green and red still
+   mean long and short, or good and bad, and nothing else. The full gradient
+   (`.bg-visor`) is for one button or edge per screen. Defined in each app's
+   `src/index.css`.
 
-Do not pull a console toward the marketing gradient. A saturated ground makes a
-red number harder to tell from a green one, and these screens exist to be read.
+Keep the glow on the ground, never inside a table or behind a figure: a
+saturated ground makes a red number harder to tell from a green one, and these
+screens exist to be read.
+
+The menu is a short list of sections with tabs (portal: `src/lib/nav.ts`, admin:
+`NAV` in `AdminShell.tsx`). Add a page to a section, not to the sidebar.
 
 ## Rules that are load-bearing
 
@@ -83,11 +90,16 @@ numbers for the same month. Do not reimplement the arithmetic in TypeScript.
 
 The attribution chain is the licence key the buyer typed at checkout:
 `itn_logs.payload->>'custom_str4'` → `licenses.license_key` → `licenses.user_id`.
-Payments taken before the key-first checkout carry an empty `custom_str4` and
-cannot be attributed to anybody; they surface in
-`affiliate_unattributed_payments` and are shown on the admin screen rather than
-guessed at. `licenses.owner_email` is not a fallback — five licences of eighty-six
-have one and none of them match a payer.
+**The Android paywall never sends that key**, so every Android sale arrives with
+an empty `custom_str4` — this is ongoing, not just pre-key-first history. For
+those, `affiliate_payments` falls back to the licence activated on the paying
+handset (`custom_str2` → `device_activations.device_id`), choosing the latest
+activation at or before the payment. That match was checked against every
+payment that did carry a key and agreed on all of them. `attributed_by` on the
+view says which route credited a payment. Only a payment with neither a key nor
+a licensed handset lands in `affiliate_unattributed_payments`.
+`licenses.owner_email` is not a fallback — five licences of eighty-six have one
+and none of them match a payer.
 
 **Generating a licence key is not a sale.** A key qualifies only once the money
 has cleared at PayFast, which for most mentors is a small fraction of what they

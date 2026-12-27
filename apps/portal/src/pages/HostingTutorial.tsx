@@ -99,7 +99,7 @@ export default function HostingTutorial() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
-          <Card className="glass-card shadow-xl border-white/10 dark:border-white/5 relative overflow-hidden">
+          <Card className="glass-card shadow-xl border-border relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -z-10" />
             
             <CardHeader>
@@ -111,11 +111,11 @@ export default function HostingTutorial() {
             <CardContent>
               <p className="text-muted-foreground mb-4">First, download your unique MetaTrader 5 source script. This script contains the WebSocket interface required to listen to signals dispatched from your dashboard.</p>
               
-              <div className="p-4 rounded-xl border border-white/10 bg-black/20 flex items-center justify-between shadow-inner">
+              <div className="p-4 rounded-xl border border-border bg-foreground/5 flex items-center justify-between shadow-inner">
                 <div className="flex items-center gap-3">
                   <FileCode2 className="w-8 h-8 text-blue-400" />
                   <div>
-                    <p className="font-semibold text-white">NovaHost_EA_v1.0.mq5</p>
+                    <p className="font-semibold text-foreground">NovaHost_EA_v1.0.mq5</p>
                     <p className="text-xs text-muted-foreground">4 KB • MQL5 Source File</p>
                   </div>
                 </div>
@@ -131,7 +131,7 @@ export default function HostingTutorial() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card shadow-xl border-white/10 dark:border-white/5 relative overflow-hidden">
+          <Card className="glass-card shadow-xl border-border relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -z-10" />
             
             <CardHeader>
@@ -143,21 +143,21 @@ export default function HostingTutorial() {
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">Move the downloaded file into your terminal's Experts folder and hit compile. Alternatively, place it in any VPS and ensure WebRequest URLs are allowed.</p>
               
-              <div className="bg-black/40 border border-white/5 rounded-lg p-4 font-mono text-sm relative group">
-                <p className="text-emerald-400"># Tools &rarr; Options &rarr; Expert Advisors &rarr; Allow WebRequest for listed URL:</p>
-                <p className="text-white mt-2 break-all bg-white/5 p-2 rounded">{NOVAHOST_API_URL}</p>
+              <div className="bg-foreground/5 border border-border rounded-lg p-4 font-mono text-sm relative group">
+                <p className="text-success"># Tools &rarr; Options &rarr; Expert Advisors &rarr; Allow WebRequest for listed URL:</p>
+                <p className="text-foreground mt-2 break-all bg-foreground/5 p-2 rounded">{NOVAHOST_API_URL}</p>
                 <Button
                   size="icon" variant="ghost"
                   className="absolute top-8 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={() => copyCode(NOVAHOST_API_URL)}
                 >
-                  <Copy className="w-4 h-4 text-muted-foreground hover:text-white" />
+                  <Copy className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                 </Button>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card shadow-xl border-white/10 dark:border-white/5 relative overflow-hidden">
+          <Card className="glass-card shadow-xl border-border relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -z-10" />
             
             <CardHeader>
@@ -168,7 +168,7 @@ export default function HostingTutorial() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">Drag the EA onto any chart. In the Inputs tab, provide the license key you generated in the dashboard. The bot will automatically verify and subscribe to Dispatcher signals.</p>
-              <div className="flex items-center gap-2 text-sm text-amber-500 bg-amber-500/10 p-3 rounded-lg border border-amber-500/20">
+              <div className="flex items-center gap-2 text-sm text-warning bg-amber-500/10 p-3 rounded-lg border border-amber-500/20">
                 <Share2 className="w-4 h-4 shrink-0" />
                 <span>Make sure the allowed symbols for that license match the chart symbol.</span>
               </div>
@@ -178,63 +178,63 @@ export default function HostingTutorial() {
         </div>
 
         <div className="space-y-6">
-          <Card className="glass-card border-white/10 bg-gradient-to-br from-black/20 to-black/40 sticky top-6">
+          <Card className="glass-card border-border sticky top-6">
             <CardHeader>
               <CardTitle className="text-lg">Checklist</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <div 
-                className="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-2 rounded-lg transition-all"
+                className="flex items-center gap-3 cursor-pointer hover:bg-foreground/5 p-2 rounded-lg transition-all"
                 onClick={() => toggleChecklistItem('downloadSource')}
               >
                 {(checklist.downloadSource || downloadCounter > 0) ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 ) : (
-                  <div className="w-5 h-5 rounded-full border border-white/20 shrink-0" />
+                  <div className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
-                <span className={(checklist.downloadSource || downloadCounter > 0) ? "text-white font-medium" : "text-muted-foreground"}>
+                <span className={(checklist.downloadSource || downloadCounter > 0) ? "text-foreground font-medium" : "text-muted-foreground"}>
                   Download Source
                 </span>
               </div>
 
               <div 
-                className="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-2 rounded-lg transition-all"
+                className="flex items-center gap-3 cursor-pointer hover:bg-foreground/5 p-2 rounded-lg transition-all"
                 onClick={() => toggleChecklistItem('allowWebRequests')}
               >
                 {checklist.allowWebRequests ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 ) : (
-                  <div className="w-5 h-5 rounded-full border border-white/20 shrink-0" />
+                  <div className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
-                <span className={checklist.allowWebRequests ? "text-white font-medium" : "text-muted-foreground"}>
+                <span className={checklist.allowWebRequests ? "text-foreground font-medium" : "text-muted-foreground"}>
                   Allow WebRequests
                 </span>
               </div>
 
               <div 
-                className="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-2 rounded-lg transition-all"
+                className="flex items-center gap-3 cursor-pointer hover:bg-foreground/5 p-2 rounded-lg transition-all"
                 onClick={() => toggleChecklistItem('compileEx5')}
               >
                 {checklist.compileEx5 ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 ) : (
-                  <div className="w-5 h-5 rounded-full border border-white/20 shrink-0" />
+                  <div className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
-                <span className={checklist.compileEx5 ? "text-white font-medium" : "text-muted-foreground"}>
+                <span className={checklist.compileEx5 ? "text-foreground font-medium" : "text-muted-foreground"}>
                   Compile .ex5
                 </span>
               </div>
 
               <div 
-                className="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-2 rounded-lg transition-all"
+                className="flex items-center gap-3 cursor-pointer hover:bg-foreground/5 p-2 rounded-lg transition-all"
                 onClick={() => toggleChecklistItem('attachToChart')}
               >
                 {checklist.attachToChart ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                 ) : (
-                  <div className="w-5 h-5 rounded-full border border-white/20 shrink-0" />
+                  <div className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
-                <span className={checklist.attachToChart ? "text-white font-medium" : "text-muted-foreground"}>
+                <span className={checklist.attachToChart ? "text-foreground font-medium" : "text-muted-foreground"}>
                   Attach to Chart
                 </span>
               </div>

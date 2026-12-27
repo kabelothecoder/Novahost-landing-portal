@@ -15,6 +15,7 @@ import { Loader2, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DispatchStatus } from "@/components/DispatchStatus";
 import { WakeRobotsCard } from "@/components/WakeRobotsCard";
+import { BreakEvenCard } from "@/components/BreakEvenCard";
 import { ALL_ROBOTS, useTradeDispatch, type Side } from "@/hooks/useTradeDispatch";
 
 /**
@@ -225,6 +226,7 @@ export default function QuickTrade() {
 
       <div className="space-y-4">
         <WakeRobotsCard targetId={targetId} targetName={targetName} />
+        <BreakEvenCard refreshKey={lastSignalSent} />
         <DispatchStatus
           activeTerminals={activeTerminals}
           clientsReached={clientsReached}

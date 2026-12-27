@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { DispatchStatus } from "@/components/DispatchStatus";
 import { WakeRobotsCard } from "@/components/WakeRobotsCard";
+import { BreakEvenCard } from "@/components/BreakEvenCard";
 import {
   ALL_ROBOTS,
   useTradeDispatch,
@@ -416,6 +417,7 @@ export default function NormalTrade() {
 
       <div className="space-y-4">
         <WakeRobotsCard targetId={targetId} targetName={targetName} />
+        <BreakEvenCard refreshKey={lastSignalSent} />
         <DispatchStatus
           activeTerminals={activeTerminals}
           clientsReached={clientsReached}

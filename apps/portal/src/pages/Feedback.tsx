@@ -214,7 +214,7 @@ export default function Feedback() {
         <div className="lg:col-span-2 space-y-6">
           
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-white/5 dark:bg-black/20 p-3 rounded-2xl border border-border/50 backdrop-blur-sm glass-card">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-foreground/5 p-3 rounded-2xl border border-border/50 backdrop-blur-sm glass-card">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
               <Filter className="w-3.5 h-3.5" /> Filter Platform
             </span>
@@ -236,7 +236,7 @@ export default function Feedback() {
           {/* List items */}
           <div className="space-y-4">
             {filteredRequests.length === 0 ? (
-              <div className="text-center p-12 border border-dashed border-border/50 rounded-2xl bg-white/5 backdrop-blur-sm">
+              <div className="text-center p-12 border border-dashed border-border/50 rounded-2xl bg-foreground/5 backdrop-blur-sm">
                 <MessageSquare className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
                 <p className="text-muted-foreground text-sm">No feature requests found for this category.</p>
               </div>
@@ -249,23 +249,23 @@ export default function Feedback() {
                     className="flex gap-4 p-5 rounded-2xl border border-border/50 bg-gradient-card backdrop-blur-sm hover:border-primary/30 transition-all duration-300 glass-card animate-in fade-in slide-in-from-bottom-2"
                   >
                     {/* Voting Controls */}
-                    <div className="flex flex-col items-center gap-1 shrink-0 p-1.5 rounded-xl bg-black/20 border border-white/5 h-fit min-w-[40px]">
+                    <div className="flex flex-col items-center gap-1 shrink-0 p-1.5 rounded-xl bg-foreground/5 border border-border h-fit min-w-[40px]">
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => handleVote(req.id, "up")}
-                        className={`w-7 h-7 hover:bg-white/10 rounded-lg ${req.userVoted === "up" ? "text-emerald-500 hover:text-emerald-400 bg-emerald-500/10" : "text-muted-foreground"}`}
+                        className={`w-7 h-7 hover:bg-foreground/5 rounded-lg ${req.userVoted === "up" ? "text-success hover:text-success bg-emerald-500/10" : "text-muted-foreground"}`}
                       >
                         <ArrowUp className="w-4 h-4" />
                       </Button>
-                      <span className={`font-mono text-sm font-bold ${score > 0 ? "text-emerald-400" : score < 0 ? "text-rose-400" : "text-muted-foreground"}`}>
+                      <span className={`font-mono text-sm font-bold ${score > 0 ? "text-success" : score < 0 ? "text-destructive" : "text-muted-foreground"}`}>
                         {score}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => handleVote(req.id, "down")}
-                        className={`w-7 h-7 hover:bg-white/10 rounded-lg ${req.userVoted === "down" ? "text-rose-500 hover:text-rose-400 bg-rose-500/10" : "text-muted-foreground"}`}
+                        className={`w-7 h-7 hover:bg-foreground/5 rounded-lg ${req.userVoted === "down" ? "text-destructive hover:text-destructive bg-rose-500/10" : "text-muted-foreground"}`}
                       >
                         <ArrowDown className="w-4 h-4" />
                       </Button>
@@ -283,7 +283,7 @@ export default function Feedback() {
                         <span className="text-[10px] text-muted-foreground font-mono">{req.createdAt}</span>
                       </div>
                       
-                      <h3 className="text-base font-bold text-white tracking-tight">{req.title}</h3>
+                      <h3 className="text-base font-bold text-foreground tracking-tight">{req.title}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{req.description}</p>
                     </div>
                   </div>

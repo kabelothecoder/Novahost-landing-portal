@@ -26,7 +26,7 @@ import Costs from "@/pages/Costs";
 
 function Spinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="flex min-h-screen items-center justify-center">
       <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
     </div>
   );
@@ -86,9 +86,8 @@ function Gate() {
 
 export default function App() {
   return (
-    // Dark by default: this is a console someone reads numbers off, often beside
-    // a trading terminal. The toggle is in the header for anyone who disagrees.
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    // Follows the device; the toggle in the header overrides it.
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <TooltipProvider>
         <AdminAuthProvider>
           <BrowserRouter>

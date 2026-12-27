@@ -36,7 +36,7 @@ export function Stat({
 
   return (
     <Card>
-      <CardContent className="p-5">
+      <CardContent className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-[12.5px] font-medium text-muted-foreground">{label}</p>
           {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -70,7 +70,7 @@ export function Panel({
 }) {
   return (
     <Card className={className}>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-x-4 gap-y-3 space-y-0">
         <div>
           <CardTitle className="text-[15px]">{title}</CardTitle>
           {description && (

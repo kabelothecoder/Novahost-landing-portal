@@ -75,7 +75,7 @@ function TradeLogsDisplay({ licenseKey }: { licenseKey: string }) {
   return (
     <div className="space-y-3">
       {logs.map((log) => (
-        <div key={log.id} className="flex items-center justify-between p-3 rounded-lg border border-white/5 bg-black/20">
+        <div key={log.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-foreground/5">
           <div>
             <div className="font-semibold text-sm flex items-center gap-2">
               <Badge variant="outline" className={log.action.toLowerCase() === 'buy' ? 'text-green-500 border-green-500/30' : 'text-red-500 border-red-500/30'}>
