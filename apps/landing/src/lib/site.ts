@@ -50,28 +50,11 @@ export const PRICES = {
  * `||` rule as above: an unset or blank override falls through to the default.
  */
 // 2026-12-14: US$30 (about R520) for 45 days, the same link the iOS app uses.
-const REGULAR_PAYPAL_URL =
+export const PAYPAL_URL =
   import.meta.env.VITE_PAYPAL_PAY_URL || "https://www.paypal.com/ncp/payment/HPMJ4SYA9QBMY";
-export const REGULAR_PRICE_USD = 30;
 export const APP_PRICE_ZAR = 520;
 
-/** Hosted PayPal link for one extra broker account (account linking), same as the iOS app. */
-export const PAYPAL_LINK_URL =
-  import.meta.env.VITE_PAYPAL_LINK_URL || "https://www.paypal.com/ncp/payment/4RZVHJH3EBZ4E";
-
-/**
- * Black Friday: $18 instead of $37 for 60 days, until 27 Nov 2026 13:30 SAST.
- * Same deal and PayPal link as the iOS app. Checked at page load, so a tab
- * left open past the deadline keeps the deal until reloaded.
- */
-export const BF_END = Date.parse("2026-11-27T13:30:00+02:00");
-export const BF_LIVE = Date.now() < BF_END;
-
-export const PAYPAL_URL = BF_LIVE
-  ? "https://www.paypal.com/ncp/payment/FJNLTP6UL84ZA"
-  : REGULAR_PAYPAL_URL;
-
 /** What that link charges: US dollars, once off, for this many days of access. */
-export const PAYPAL_PRICE_USD = BF_LIVE ? 18 : REGULAR_PRICE_USD;
-export const PAYPAL_DAYS = BF_LIVE ? 30 : 45;
+export const PAYPAL_PRICE_USD = 30;
+export const PAYPAL_DAYS = 45;
 
