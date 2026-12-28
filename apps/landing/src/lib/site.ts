@@ -51,7 +51,7 @@ export const PRICES = {
  */
 // 2026-12-14: US$30 (about R520) for 45 days, the same link the iOS app uses.
 const REGULAR_PAYPAL_URL =
-  import.meta.env.VITE_PAYPAL_PAY_URL || "https://www.paypal.com/ncp/payment/WLPUNY3FLK4Y4";
+  import.meta.env.VITE_PAYPAL_PAY_URL || "https://www.paypal.com/ncp/payment/HPMJ4SYA9QBMY";
 export const REGULAR_PRICE_USD = 30;
 export const APP_PRICE_ZAR = 520;
 

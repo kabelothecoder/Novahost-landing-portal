@@ -31,8 +31,7 @@ const PRODUCT_LABEL: Record<Row["product"], string> = {
 const APPROVE_LABEL: Record<Row["product"], string> = {
   APP: "Approve · give 45 days",
   SCANS: "Approve · add 15 scans",
-  // Only ever filed by the automatic checkout, already approved.
-  EXTRA_ACCOUNT: "Approve",
+  EXTRA_ACCOUNT: "Approve · add 1 account for 30 days",
 };
 
 /**
@@ -266,7 +265,7 @@ export default function PaymentClaims() {
                           <span>
                             This PayPal email was already approved for{" "}
                             {r.priorApprovalsForPaypalEmail
-                              .map((p) => `${p.appEmail} (${p.product === "SCANS" ? "scans" : "app"})`)
+                              .map((p) => `${p.appEmail} (${PRODUCT_LABEL[p.product as Row["product"]] ?? p.product})`)
                               .join(", ")}
                             . Make sure this is a different payment, not the same one claimed twice.
                           </span>
