@@ -7,7 +7,7 @@ export default function Privacy() {
       title="Privacy Policy"
       intro={
         <p>
-          This policy explains what personal information {COMPANY.name} ({COMPANY.legalName}) collects,
+          This policy explains what personal information {COMPANY.name} collects,
           why, who we share it with, and the choices you have. We process personal information in line
           with the Protection of Personal Information Act, 2013 (POPIA). {COMPANY.name} is the
           responsible party.

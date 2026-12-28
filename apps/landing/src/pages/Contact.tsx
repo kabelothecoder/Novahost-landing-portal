@@ -72,8 +72,6 @@ export default function Contact() {
           </>
         ) : null}
         <br />
-        Trading as {COMPANY.name}
-        <br />
         {COMPANY.address}
         <br />
         <EmailLink>Email support</EmailLink>

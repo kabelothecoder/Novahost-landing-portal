@@ -18,11 +18,11 @@ const VISOR = "linear-gradient(100deg, #F0439E 0%, #A855F7 48%, #22C9E8 100%)";
 export const COMPANY = {
   /** Trading/brand name shown to customers. */
   name: "NovaHost",
-  /** Registered legal name. If trading as a sole proprietor, this is the
-   *  individual's full name. */
-  legalName: "NovaHost (Pty) Ltd", // TODO: confirm — company, or "<Full Name> t/a NovaHost"
+  /** NovaHost is not a registered company: never add "(Pty) Ltd" here. The
+   *  owner chose not to show a personal name; ECT Act s43 asks for one. */
+  legalName: "NovaHost",
   /** Company / CK registration number, or "" if a sole proprietorship. */
-  registration: "", // TODO: confirm
+  registration: "",
   /** Physical address — required for e-commerce under ECT Act s43. City +
    *  province is the minimum. */
   address: "South Africa", // TODO: confirm street / city / province

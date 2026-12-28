@@ -93,7 +93,7 @@ export default function Refunds() {
 
       <h2>6. Contact</h2>
       <p>
-        {COMPANY.name} &mdash; {COMPANY.legalName}, {COMPANY.address}.{" "}
+        {COMPANY.name}, {COMPANY.address}.{" "}
         <EmailLink>Email us</EmailLink>.
       </p>
     </LegalLayout>

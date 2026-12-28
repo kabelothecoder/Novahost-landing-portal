@@ -64,8 +64,6 @@ export default function Contact() {
           </>
         ) : null}
         <br />
-        Trading as {COMPANY.name}
-        <br />
         {COMPANY.address}
         <br />
         <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>

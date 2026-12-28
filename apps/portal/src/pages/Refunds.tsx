@@ -92,7 +92,7 @@ export default function Refunds() {
 
       <h2>6. Contact</h2>
       <p>
-        {COMPANY.name} &mdash; {COMPANY.legalName}, {COMPANY.address}.{" "}
+        {COMPANY.name}, {COMPANY.address}.{" "}
         <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
       </p>
     </LegalLayout>
