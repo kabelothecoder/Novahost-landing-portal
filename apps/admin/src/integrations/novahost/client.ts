@@ -52,3 +52,12 @@ export const novaHost = createClient<Database>(
     },
   },
 );
+
+/**
+ * A throwaway client that only proves a password is right. Signing in on
+ * `novaHost` itself would replace the two-factor session with a plain one.
+ */
+export const passwordCheckClient = () =>
+  createClient(API_URL, API_KEY, {
+    auth: { storageKey: "novahost-admin-password-check", persistSession: false, autoRefreshToken: false },
+  });

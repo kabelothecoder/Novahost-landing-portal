@@ -51,6 +51,7 @@ const NAV: NavSection[] = [
       { to: "/directory", label: "Directory" },
       { to: "/comp-access", label: "Comp access" },
       { to: "/broadcast", label: "Broadcast" },
+      { to: "/get-mentors", label: "Get mentors" },
     ],
   },
   {
@@ -59,6 +60,7 @@ const NAV: NavSection[] = [
     pages: [
       { to: "/signals", label: "Signal pipeline" },
       { to: "/licences", label: "Licences & devices" },
+      { to: "/password", label: "Admin password" },
     ],
   },
 ];

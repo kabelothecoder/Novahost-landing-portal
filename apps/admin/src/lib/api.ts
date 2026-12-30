@@ -50,6 +50,8 @@ export interface RevenueSummary {
   /** Approved PayPal claims, in USD. Absent on an older function deploy. */
   paypal?: {
     currency: string;
+    /** The day the new PayPal links went in. Totals count from here. */
+    since?: string;
     grossTotal: number;
     paidCount: number;
     series: Array<{ month: string; gross: number; count: number }>;
@@ -460,7 +462,7 @@ export const api = {
     call<{
       revenue: RevenueSummary;
       counts: OverviewCounts;
-      recentPayments: Payment[];
+      recentPayments: PaypalPayment[];
       sandboxCount: number;
       failedCount: number;
     }>("admin-analytics", { action: "overview" }),
@@ -474,6 +476,8 @@ export const api = {
       duplicates: number;
       adjustments: Adjustment[];
       paypalPayments?: PaypalPayment[];
+      /** Approved before `paypal.since`. Listed, never counted. */
+      earlierPaypalPayments?: PaypalPayment[];
       liveMerchantId: string;
     }>("admin-analytics", { action: "revenue" }),
 

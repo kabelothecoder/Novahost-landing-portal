@@ -19,7 +19,7 @@ import {
   YAxis,
 } from "recharts";
 import { api } from "@/lib/api";
-import { money, monthLabel, percent, relative } from "@/lib/format";
+import { date, monthLabel, percent, relative } from "@/lib/format";
 import { useAsync } from "@/hooks/use-async";
 import { Empty, LoadError, Panel, Stat, TableSkeleton } from "@/components/primitives";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +49,7 @@ export default function Overview() {
   const rev = data?.revenue;
   const c = data?.counts;
   const pp = rev?.paypal;
+  const since = pp?.since ? `since ${date(pp.since)}` : "in all";
   const ppMonth = pp?.series.find((s) => s.month === new Date().toISOString().slice(0, 7));
 
   const chartData =
@@ -82,8 +83,8 @@ export default function Overview() {
         <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             ["Sales this month", String(ppMonth?.count ?? 0)],
-            ["All-time revenue", rand(pp?.grossTotal ?? 0)],
-            ["All-time sales", String(pp?.paidCount ?? 0)],
+            [`Revenue ${since}`, rand(pp?.grossTotal ?? 0)],
+            [`Sales ${since}`, String(pp?.paidCount ?? 0)],
             ["Average sale", rand(pp?.paidCount ? pp.grossTotal / pp.paidCount : 0)],
           ].map(([label, value]) => (
             <div key={label}>
@@ -93,36 +94,10 @@ export default function Overview() {
           ))}
         </dl>
         <p className="mt-5 text-xs text-muted-foreground">
-          Approved sales before PayPal fees, {usd(pp?.grossTotal ?? 0)} in all, shown at R{ZAR_PER_USD.toFixed(2)} to the dollar.
+          Approved sales before PayPal fees, {usd(pp?.grossTotal ?? 0)} {since}, shown at R{ZAR_PER_USD.toFixed(2)} to the dollar.{" "}
+          <Link to="/revenue" className="font-medium text-primary hover:underline">Earlier sales</Link> are kept but not counted.
         </p>
       </Card>
-
-      {/* Anything that would quietly distort the numbers above says so here
-          rather than being silently folded in or silently dropped. */}
-      {!loading && ((data?.sandboxCount ?? 0) > 0 || (data?.failedCount ?? 0) > 0) && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/[0.07] px-4 py-3 text-[13px]">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
-          <span className="text-muted-foreground">
-            Excluded from the figures above:{" "}
-            {(data?.sandboxCount ?? 0) > 0 && (
-              <strong className="font-medium text-foreground">
-                {data?.sandboxCount} sandbox test payment
-                {data?.sandboxCount === 1 ? "" : "s"}
-              </strong>
-            )}
-            {(data?.sandboxCount ?? 0) > 0 && (data?.failedCount ?? 0) > 0 && " and "}
-            {(data?.failedCount ?? 0) > 0 && (
-              <strong className="font-medium text-foreground">
-                {data?.failedCount} incomplete payment{data?.failedCount === 1 ? "" : "s"}
-              </strong>
-            )}
-            .
-          </span>
-          <Link to="/payments" className="text-[13px] font-medium text-primary hover:underline">
-            See them
-          </Link>
-        </div>
-      )}
 
       {/* ── Revenue by month ── */}
       <Panel
@@ -274,7 +249,7 @@ export default function Overview() {
       {/* ── Recent payments ── */}
       <Panel
         title="Recent payments"
-        description="Live, completed PayFast payments, newest first."
+        description={`Approved PayPal sales ${since}, newest first.`}
         action={
           <Button asChild variant="outline" size="sm">
             <Link to="/revenue">All revenue</Link>
@@ -305,7 +280,7 @@ export default function Overview() {
                         {p.productLabel}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{money(p.gross)}</TableCell>
+                    <TableCell className="text-right tabular-nums">${p.gross.toFixed(2)}</TableCell>
                     <TableCell className="text-right text-muted-foreground">
                       {relative(p.createdAt)}
                     </TableCell>

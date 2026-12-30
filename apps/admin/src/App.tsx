@@ -23,6 +23,8 @@ import Affiliate from "@/pages/Affiliate";
 import Agreements from "@/pages/Agreements";
 import Websites from "@/pages/Websites";
 import Costs from "@/pages/Costs";
+import GetMentors from "@/pages/GetMentors";
+import Password from "@/pages/Password";
 
 function Spinner() {
   return (
@@ -77,6 +79,8 @@ function Gate() {
           <Route path="/directory" element={<Directory />} />
           <Route path="/licences" element={<Licences />} />
           <Route path="/signals" element={<Signals />} />
+          <Route path="/get-mentors" element={<GetMentors />} />
+          <Route path="/password" element={<Password />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
